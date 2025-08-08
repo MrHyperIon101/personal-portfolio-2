@@ -1,0 +1,45 @@
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0a0a0a;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1a1a2e;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="neon1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#00ffff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#0080ff;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="neon2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff0080;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ff8000;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="neon3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8000ff;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ff0080;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="16" height="16" rx="3" fill="url(#bg)" stroke="#333" stroke-width="0.3"/>
+  
+  <!-- Main crystal shape (simplified) -->
+  <polygon points="8,1.5 12.5,5 10,8 8,14.5 6,8 3.5,5" fill="none" stroke="url(#neon1)" stroke-width="0.8"/>
+  
+  <!-- Intersecting shapes -->
+  <polygon points="8,3 11,6 5,6" fill="url(#neon2)" opacity="0.7"/>
+  <polygon points="8,10 5,13 11,13" fill="url(#neon3)" opacity="0.6"/>
+  
+  <!-- Central core -->
+  <circle cx="8" cy="8" r="1.5" fill="none" stroke="url(#neon1)" stroke-width="0.5"/>
+  <circle cx="8" cy="8" r="0.7" fill="url(#neon2)" opacity="0.9"/>
+  
+  <!-- Corner particles -->
+  <circle cx="3" cy="3" r="0.4" fill="url(#neon1)" opacity="0.8"/>
+  <circle cx="13" cy="3" r="0.3" fill="url(#neon2)" opacity="0.7"/>
+  <circle cx="3" cy="13" r="0.3" fill="url(#neon3)" opacity="0.6"/>
+  <circle cx="13" cy="13" r="0.4" fill="url(#neon1)" opacity="0.9"/>
+  
+  <!-- Tech corner elements -->
+  <rect x="1" y="1" width="1.5" height="0.5" rx="0.25" fill="url(#neon1)" opacity="0.8"/>
+  <rect x="13.5" y="1" width="0.5" height="1.5" rx="0.25" fill="url(#neon2)" opacity="0.7"/>
+  <rect x="14.5" y="13.5" width="0.5" height="1.5" rx="0.25" fill="url(#neon1)" opacity="0.9"/>
+</svg>
