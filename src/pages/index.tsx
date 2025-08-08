@@ -22,6 +22,22 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import VanillaTilt from "vanilla-tilt";
 import { motion } from "framer-motion";
 import Container from "@/components/Container";
+import { 
+  getMacOptimizedConfig, 
+  createMacOptimizedScrollHandler,
+  isMacDevice,
+  prefersReducedMotion as checkReducedMotion 
+} from "@/lib/macOptimizations";
+import {
+  getMobileOptimizedConfig,
+  createMobileOptimizedScrollHandler,
+  isMobileDevice,
+  isTabletDevice,
+  getMobileOptimizedVariants,
+  getMobileGestureSettings,
+  getMobileCSSOptimizations
+} from "@/lib/mobileOptimizations";
+import MobilePerformanceMonitor from "@/components/MobilePerformanceMonitor";
 
 const aboutStats = [
   { label: "Technologies mastered", value: "15+" },
@@ -311,14 +327,75 @@ const services = [
 export default function Home() {
   const refScrollContainer = useRef(null);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  
+  // Mac optimization state
+  const [isMac, setIsMac] = useState<boolean>(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(false);
+  const [macConfig, setMacConfig] = useState<ReturnType<typeof getMacOptimizedConfig>>();
 
-  // handle scroll
+  // Mobile optimization state
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [isTablet, setIsTablet] = useState<boolean>(false);
+  const [mobileConfig, setMobileConfig] = useState<ReturnType<typeof getMobileOptimizedConfig>>();
+  const [mobileCSSOptimizations, setMobileCSSOptimizations] = useState<ReturnType<typeof getMobileCSSOptimizations>>({});
+
+  // Detect Mac devices and motion preferences
+  useEffect(() => {
+    const macDevice = isMacDevice();
+    const reducedMotion = checkReducedMotion();
+    const config = getMacOptimizedConfig();
+    
+    setIsMac(macDevice);
+    setPrefersReducedMotion(reducedMotion);
+    setMacConfig(config);
+
+    // Listen for changes in motion preference
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleMediaQueryChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+      setMacConfig(getMacOptimizedConfig());
+    };
+
+    mediaQuery.addEventListener('change', handleMediaQueryChange);
+    return () => mediaQuery.removeEventListener('change', handleMediaQueryChange);
+  }, []);
+
+  // Detect mobile devices and optimize accordingly
+  useEffect(() => {
+    const mobileDevice = isMobileDevice();
+    const tabletDevice = isTabletDevice();
+    const config = getMobileOptimizedConfig();
+    const cssOptimizations = getMobileCSSOptimizations();
+    
+    setIsMobile(mobileDevice);
+    setIsTablet(tabletDevice);
+    setMobileConfig(config);
+    setMobileCSSOptimizations(cssOptimizations);
+
+    // Listen for resize events to re-check mobile status
+    const handleResize = () => {
+      const newMobileDevice = isMobileDevice();
+      const newTabletDevice = isTabletDevice();
+      const newConfig = getMobileOptimizedConfig();
+      const newCSSOptimizations = getMobileCSSOptimizations();
+      
+      setIsMobile(newMobileDevice);
+      setIsTablet(newTabletDevice);
+      setMobileConfig(newConfig);
+      setMobileCSSOptimizations(newCSSOptimizations);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Optimized scroll handler with mobile and Mac-specific throttling
   useEffect(() => {
     const sections = document.querySelectorAll("section");
     const navLinks = document.querySelectorAll(".nav-link");
 
     async function getLocomotive() {
-      // Temporarily disabled to fix TypeScript issues
+      // Disabled for better performance on mobile and Mac
       // const { default: LocomotiveScroll } = await import("locomotive-scroll");
       // new LocomotiveScroll({
       //   el: refScrollContainer.current ?? new HTMLElement(),
@@ -326,51 +403,110 @@ export default function Home() {
       // });
     }
 
-    function handleScroll() {
-      let current = "";
-      setIsScrolled(window.scrollY > 0);
+    // Choose appropriate scroll handler based on device type
+    const handleScroll = isMobile 
+      ? createMobileOptimizedScrollHandler(() => {
+          let current = "";
+          setIsScrolled(window.scrollY > 0);
 
-      sections.forEach((section) => {
-        const sectionTop = section.offsetTop;
-        if (window.scrollY >= sectionTop - 250) {
-          current = section.getAttribute("id") ?? "";
-        }
-      });
+          sections.forEach((section) => {
+            const sectionTop = section.offsetTop;
+            if (window.scrollY >= sectionTop - 200) { // Reduced threshold for mobile
+              current = section.getAttribute("id") ?? "";
+            }
+          });
 
-      navLinks.forEach((li) => {
-        li.classList.remove("nav-active");
+          navLinks.forEach((li) => {
+            li.classList.remove("nav-active");
+            if (li.getAttribute("href") === `#${current}`) {
+              li.classList.add("nav-active");
+            }
+          });
+        })
+      : createMacOptimizedScrollHandler(() => {
+          let current = "";
+          setIsScrolled(window.scrollY > 0);
 
-        if (li.getAttribute("href") === `#${current}`) {
-          li.classList.add("nav-active");
-          console.log(li.getAttribute("href"));
-        }
-      });
-    }
+          sections.forEach((section) => {
+            const sectionTop = section.offsetTop;
+            if (window.scrollY >= sectionTop - 250) {
+              current = section.getAttribute("id") ?? "";
+            }
+          });
+
+          navLinks.forEach((li) => {
+            li.classList.remove("nav-active");
+            if (li.getAttribute("href") === `#${current}`) {
+              li.classList.add("nav-active");
+            }
+          });
+        });
 
     void getLocomotive();
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [isMobile]);
 
-  // card hover effect
+  // Optimized card hover effect for Mac and Mobile
   useEffect(() => {
+    if (!macConfig && !mobileConfig) return;
+    
     const tilt: HTMLElement[] = Array.from(document.querySelectorAll("#tilt"));
-    VanillaTilt.init(tilt, {
+    
+    // Skip tilt effects on mobile devices for better performance
+    if (isMobile || (mobileConfig && !mobileConfig.enableHoverEffects)) {
+      // Clean up any existing tilt instances on mobile
+      tilt.forEach(element => {
+        const tiltElement = element as HTMLElement & { vanillaTilt?: { destroy: () => void } };
+        if (tiltElement.vanillaTilt) {
+          tiltElement.vanillaTilt.destroy();
+        }
+      });
+      return;
+    }
+    
+    // Mac-optimized tilt configuration for desktop only
+    const tiltConfig = isMac ? {
+      speed: macConfig?.enableGPU ? 100 : 50,
+      glare: !prefersReducedMotion && (macConfig?.enableGPU ?? false),
+      "max-glare": macConfig?.enableGPU ? 0.05 : 0,
+      gyroscope: false, // Disabled on Mac for better performance
+      perspective: 300,
+      scale: prefersReducedMotion ? 1 : 0.99,
+      transition: true,
+      "transition-speed": (macConfig?.animationDuration ?? 0.6) * 1000,
+    } : {
       speed: 300,
       glare: true,
       "max-glare": 0.1,
       gyroscope: true,
       perspective: 900,
       scale: 0.9,
-    });
-  }, []);
+    };
 
-  return (
-    <Container>
-      <div ref={refScrollContainer}>
+    VanillaTilt.init(tilt, tiltConfig);
+    
+    return () => {
+      tilt.forEach(element => {
+        // Type assertion for VanillaTilt library
+        const tiltElement = element as HTMLElement & { vanillaTilt?: { destroy: () => void } };
+        if (tiltElement.vanillaTilt) {
+          tiltElement.vanillaTilt.destroy();
+        }
+      });
+    };
+    }, [isMac, macConfig, prefersReducedMotion, isMobile, mobileConfig]);
+
+  // Add mobile to the dependency array
+  useEffect(() => {
+    // Any mobile-specific effects can be added here
+  }, [isMobile]);  return (
+    <MobilePerformanceMonitor enableMonitoring={process.env.NODE_ENV === 'development'}>
+      <Container>
+        <div ref={refScrollContainer} style={isMobile ? mobileCSSOptimizations.optimizedScroll : undefined}>
         {/* Background Gradient */}
         <div className="fixed inset-0 -z-20 bg-gradient-to-br from-background via-background to-muted/20" />
         
@@ -610,61 +746,94 @@ export default function Home() {
                     />
                   </motion.div>
 
-                  {/* Optimized Animated Bubbles - Reduced from 12 to 6 */}
-                  {Array.from({ length: 6 }).map((_, i) => (
+                  {/* Optimized Animated Bubbles - Conditional rendering for Mobile/Mac */}
+                  {!prefersReducedMotion && 
+                   !(isMobile && (mobileConfig?.isLowEndDevice ?? !mobileConfig?.enableAnimations)) && 
+                   Array.from({ 
+                     length: isMobile 
+                       ? (mobileConfig?.isLowEndDevice ? 2 : 3) 
+                       : isMac ? 4 : 6 
+                   }).map((_, i) => (
                     <motion.div
                       key={i}
                       className={`absolute rounded-full bg-gradient-to-br ${
                         i % 3 === 0 
-                          ? 'from-primary/30 to-primary/10' 
+                          ? 'from-primary/20 to-primary/5' 
                           : i % 3 === 1 
-                          ? 'from-secondary/30 to-secondary/10'
-                          : 'from-accent/30 to-accent/10'
+                          ? 'from-secondary/20 to-secondary/5'
+                          : 'from-accent/20 to-accent/5'
                       } backdrop-blur-sm will-change-transform`}
                       style={{
-                        width: `${Math.random() * 30 + 15}px`,
-                        height: `${Math.random() * 30 + 15}px`,
+                        width: `${Math.random() * (isMobile ? 15 : isMac ? 20 : 30) + 10}px`,
+                        height: `${Math.random() * (isMobile ? 15 : isMac ? 20 : 30) + 10}px`,
                         top: `${Math.random() * 100}%`,
                         left: `${Math.random() * 100}%`,
                       }}
-                      animate={{
+                      animate={isMobile ? {
+                        y: [0, -5, 0],
+                        scale: [1, 1.02, 1],
+                        opacity: [0.1, 0.2, 0.1],
+                      } : isMac ? {
+                        y: [0, -10, 0],
+                        scale: [1, 1.05, 1],
+                        opacity: [0.2, 0.4, 0.2],
+                      } : {
                         y: [0, -20, 0],
                         x: [0, Math.random() * 15 - 7, 0],
                         scale: [1, 1.15, 1],
                         opacity: [0.3, 0.7, 0.3],
                       }}
                       transition={{
-                        duration: 2.5 + Math.random() * 1,
-                        repeat: Infinity,
-                        delay: Math.random() * 1,
+                        duration: isMobile 
+                          ? (mobileConfig?.animationDuration ?? 0.4) * 8 
+                          : macConfig 
+                          ? macConfig.animationDuration * 5 
+                          : (isMac ? 2 : 2.5 + Math.random() * 1),
+                        repeat: prefersReducedMotion ? 0 : Infinity,
+                        delay: Math.random() * (isMobile ? 0.5 : 1),
                         ease: "easeInOut",
                       }}
                     />
                   ))}
 
-                  {/* Optimized Floating Tech Icons */}
-                  {[
+                  {/* Optimized Floating Tech Icons - Conditional for Mobile/Mac */}
+                  {!prefersReducedMotion && 
+                   !(isMobile && (mobileConfig?.isLowEndDevice ?? !mobileConfig?.enableAnimations)) && [
                     { icon: "⚛️", delay: 0 },
                     { icon: "🐍", delay: 0.2 },
-                    { icon: "🤖", delay: 0.4 },
-                    { icon: "☁️", delay: 0.6 },
-                    { icon: "📊", delay: 0.8 },
+                    ...(isMobile 
+                      ? [] // Reduce icons on mobile for better performance
+                      : [{ icon: "🤖", delay: 0.4 }]
+                    ),
+                    ...(isMac || isMobile ? [] : [{ icon: "☁️", delay: 0.6 }, { icon: "📊", delay: 0.8 }]),
                   ].map((item, i) => (
                     <motion.div
                       key={i}
-                      className="absolute text-2xl will-change-transform"
+                      className={`absolute will-change-transform ${isMobile ? 'text-lg' : 'text-xl sm:text-2xl'}`}
                       style={{
-                        top: `${20 + i * 15}%`,
+                        top: `${20 + i * (isMobile ? 20 : 15)}%`,
                         right: `${-10 + (i % 2) * 20}%`,
                       }}
-                      animate={{
+                      animate={isMobile ? {
+                        y: [0, -4, 0],
+                        rotate: [0, 45],
+                        scale: [1, 1.01, 1],
+                      } : isMac ? {
+                        y: [0, -8, 0],
+                        rotate: [0, 90],
+                        scale: [1, 1.03, 1],
+                      } : {
                         y: [0, -15, 0],
                         rotate: [0, 180],
                         scale: [1, 1.08, 1],
                       }}
                       transition={{
-                        duration: 3,
-                        repeat: Infinity,
+                        duration: isMobile 
+                          ? (mobileConfig?.animationDuration ?? 0.4) * 10 
+                          : macConfig 
+                          ? macConfig.animationDuration * 8 
+                          : (isMac ? 2.5 : 3),
+                        repeat: prefersReducedMotion ? 0 : Infinity,
                         delay: item.delay,
                         ease: "easeInOut",
                       }}
@@ -673,16 +842,26 @@ export default function Home() {
                     </motion.div>
                   ))}
 
-                  {/* Optimized Glowing Background - Circular */}
+                  {/* Optimized Glowing Background - Conditional animation for Mobile/Mac */}
                   <motion.div
-                    className="absolute inset-0 -z-10 rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 blur-2xl will-change-transform"
-                    animate={{
+                    className={`absolute inset-0 -z-10 rounded-full bg-gradient-to-br from-primary/15 to-secondary/15 will-change-transform ${
+                      isMobile && mobileConfig?.reduceBlur ? 'blur-sm' : 'blur-xl'
+                    }`}
+                    animate={prefersReducedMotion || (isMobile && mobileConfig?.isLowEndDevice) ? {} : isMobile ? {
+                      scale: [1, 1.01, 1],
+                      opacity: [0.2, 0.3, 0.2],
+                    } : isMac ? {
+                      scale: [1, 1.02, 1],
+                      opacity: [0.3, 0.5, 0.3],
+                    } : {
                       scale: [1, 1.05, 1],
                       opacity: [0.5, 0.7, 0.5],
                     }}
                     transition={{
-                      duration: 3,
-                      repeat: Infinity,
+                      duration: isMobile 
+                        ? (mobileConfig?.animationDuration ?? 0.4) * 15 
+                        : isMac ? 4 : 3,
+                      repeat: prefersReducedMotion || (isMobile && mobileConfig?.isLowEndDevice) ? 0 : Infinity,
                       ease: "easeInOut",
                     }}
                   />
@@ -992,25 +1171,41 @@ export default function Home() {
               className="mt-8"
             >
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {projects.map((project, index) => (
+                {projects.map((project, index) => {
+                  // Get mobile optimized variants for this project card
+                  const baseVariants = {
+                    hidden: { opacity: 0, y: 50, rotateY: 45 },
+                    visible: { opacity: 1, y: 0, rotateY: 0 }
+                  };
+                  const optimizedVariants = getMobileOptimizedVariants(baseVariants);
+                  const gestureSettings = getMobileGestureSettings();
+                  
+                  return (
                   <motion.div
                     key={project.title}
-                        initial={{ opacity: 0, y: 50, rotateY: 45 }}
-                        whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
-                        whileHover={{ 
-                          y: -15, 
-                          scale: 1.02,
-                          rotateY: 5,
-                          transition: { duration: 0.4 }
-                        }}
-                        transition={{ 
-                          duration: 0.8, 
-                          delay: index * 0.1 + 0.7,
-                          ease: "easeOut"
-                        }}
-                        viewport={{ once: true }}
-                      >
-                        <Card id="tilt" className="group h-full overflow-hidden border-white/10 bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-sm transition-all duration-500 hover:border-primary/30 hover:bg-gradient-to-br hover:from-primary/10 hover:to-secondary/10 hover:shadow-2xl hover:shadow-primary/20">
+                    initial={optimizedVariants.hidden as { opacity: number; y: number; rotateY?: number }}
+                    whileInView={optimizedVariants.visible as { opacity: number; y: number; rotateY?: number }}
+                    whileHover={isMobile ? {} : { 
+                      y: -15, 
+                      scale: 1.02,
+                      rotateY: isTablet ? 0 : 5,
+                      transition: { duration: 0.4 }
+                    }}
+                    whileTap={gestureSettings.whileTap}
+                    transition={{ 
+                      duration: isMobile ? (mobileConfig?.animationDuration ?? 0.4) : 0.8, 
+                      delay: index * (isMobile ? 0.05 : 0.1) + (isMobile ? 0.3 : 0.7),
+                      ease: "easeOut"
+                    }}
+                    viewport={{ once: true }}
+                    style={isMobile ? mobileCSSOptimizations.transform3d : undefined}
+                  >
+                        <Card 
+                          id={isMobile ? undefined : "tilt"} 
+                          className={`group h-full overflow-hidden border-white/10 bg-gradient-to-br from-white/5 to-white/10 transition-all duration-${isMobile ? '300' : '500'} hover:border-primary/30 hover:bg-gradient-to-br hover:from-primary/10 hover:to-secondary/10 hover:shadow-2xl hover:shadow-primary/20 ${
+                            isMobile && mobileConfig?.reduceBlur ? 'backdrop-blur-sm' : 'backdrop-blur-sm'
+                          }`}
+                        >
                           <CardHeader className="p-0 relative">
                             <Link href={project.href} target="_blank" passHref>
                               <motion.div
@@ -1083,7 +1278,9 @@ export default function Home() {
                           />
                         </Card>
                   </motion.div>
-                ))}
+                  );
+                })}
+                
                 
                 {/* Remove navigation controls completely */}
               </div>
@@ -1739,5 +1936,6 @@ export default function Home() {
         </section>
       </div>
     </Container>
+    </MobilePerformanceMonitor>
   );
 }

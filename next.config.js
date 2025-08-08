@@ -20,6 +20,10 @@ await import("./src/env.js");
 const config = {
   reactStrictMode: true,
   
+  // Optimize for better performance on Mac
+  swcMinify: true,
+  
+  // Better image optimization
   images: {
     remotePatterns: [
       {
@@ -35,6 +39,33 @@ const config = {
         pathname: '/**',
       },
     ],
+    formats: ['image/webp', 'image/avif'],
+    minimumCacheTTL: 60,
+    dangerouslyAllowSVG: true,
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+  },
+
+  // Compiler optimizations for Mac
+  compiler: {
+    removeConsole: process.env.NODE_ENV === 'production',
+  },
+
+  // Experimental features for better performance  
+  experimental: {
+    scrollRestoration: true,
+  },
+
+  // webpack optimizations for Mac
+  webpack: (config, { dev, isServer }) => {
+    // Optimize for Mac performance
+    if (!dev && !isServer) {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        '@': './src',
+      };
+    }
+    
+    return config;
   },
 
   /**

@@ -48,33 +48,130 @@
       @apply flex;
     }
   }
+  
+  /* Mobile-optimized base styles */
+  * {
+    @apply border-border;
+    /* Mobile performance optimizations */
+    box-sizing: border-box;
+  }
+  
+  /* Mobile-specific optimizations */
+  @media (max-width: 768px) {
+    * {
+      /* Force hardware acceleration on mobile */
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+      /* Optimize scrolling on mobile */
+      -webkit-overflow-scrolling: touch;
+      /* Disable text selection on mobile for better performance */
+      -webkit-user-select: none;
+      user-select: none;
+      /* Disable tap highlighting */
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    /* Optimize touch interactions */
+    button, a, [role="button"] {
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    
+    /* Reduce animation complexity on mobile */
+    * {
+      animation-duration: 0.3s !important;
+      transition-duration: 0.3s !important;
+    }
+  }
+  
+  /* Low-end device optimizations */
+  @media (max-width: 480px) {
+    * {
+      /* Disable complex animations on very small screens */
+      animation: none !important;
+      transition: opacity 0.2s ease !important;
+    }
+  }
+  
   * {
     @apply border-border;
   }
   html {
     @apply antialiased;
+    /* Better font rendering on Mac */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Optimize performance on Mac */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
   }
   body {
     @apply bg-background text-foreground cursor-wait;
+    /* Improve scroll performance on Mac */
+    -webkit-overflow-scrolling: touch;
+    /* Better GPU acceleration on Mac */
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    /* Optimize compositing on Mac */
+    will-change: auto;
   }
   section {
     scroll-margin-top: 60px;
+  }
+  
+  /* Optimize animations for Mac */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  
+  /* Mac-specific optimizations */
+  @supports (-webkit-backdrop-filter: blur(10px)) {
+    .backdrop-blur-sm {
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
+    }
+    .backdrop-blur-md {
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+    }
   }
 }
 
 /* custom scrollbar */
 @layer base {
+  /* Mac-optimized scrollbar styling */
   ::-webkit-scrollbar {
-    @apply h-2.5 w-2 transition;
+    @apply h-2 w-2 transition;
+    /* Better on Mac Safari */
+    -webkit-appearance: none;
   }
   ::-webkit-scrollbar-track {
     @apply bg-background;
+    border-radius: 10px;
   }
   ::-webkit-scrollbar-thumb {
     @apply bg-muted;
+    border-radius: 10px;
+    /* Better shadow on Mac */
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
   }
   ::-webkit-scrollbar-thumb:active {
     @apply bg-primary;
+  }
+  
+  /* Hide scrollbar on Mac when not needed */
+  @media (pointer: coarse) {
+    ::-webkit-scrollbar {
+      display: none;
+    }
   }
 }
 
@@ -82,9 +179,17 @@
 @layer base {
   .clash-grotesk {
     font-family: "ClashGrotesk-Variable", sans-serif;
+    /* Better font rendering on Mac */
+    -webkit-font-feature-settings: "kern" 1;
+    font-feature-settings: "kern" 1;
+    -webkit-text-size-adjust: 100%;
   }
   .text-gradient {
     @apply bg-gradient-to-br from-primary to-secondary bg-clip-text text-transparent;
+    /* Better gradient support on Mac Safari */
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
   }
   .nav-active {
     color: rgb(226 232 240) !important;
@@ -95,7 +200,7 @@
     @apply text-sm lowercase tracking-tight text-slate-400;
   }
 
-  /* blinking animation */
+  /* Mac-optimized animations */
   @keyframes blink {
     from {
       opacity: 1;
@@ -106,6 +211,22 @@
   }
   .animate-blink {
     animation: blink 1s infinite;
+  }
+  
+  /* Performance optimized animations for Mac */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px) translateZ(0);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) translateZ(0);
+    }
+  }
+  
+  .animate-fade-in-up {
+    animation: fadeInUp 0.6s ease-out forwards;
   }
 
   /* text truncation utilities */
@@ -123,5 +244,123 @@
     line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  
+  /* Mac performance optimizations */
+  .will-change-transform {
+    will-change: transform;
+    /* Better 3D acceleration on Mac */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+  
+  /* Better blur effects on Mac */
+  .blur-sm {
+    filter: blur(4px);
+    -webkit-filter: blur(4px);
+  }
+  
+  .blur-md {
+    filter: blur(12px);
+    -webkit-filter: blur(12px);
+  }
+  
+  .blur-lg {
+    filter: blur(16px);
+    -webkit-filter: blur(16px);
+  }
+  
+  .blur-xl {
+    filter: blur(24px);
+    -webkit-filter: blur(24px);
+  }
+  
+  .blur-2xl {
+    filter: blur(40px);
+    -webkit-filter: blur(40px);
+  }
+  
+  /* Better shadow support on Mac */
+  .shadow-2xl {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    -webkit-box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* Mobile-specific utilities */
+@layer utilities {
+  /* Mobile-optimized animations */
+  .animate-mobile-fade-in {
+    animation: mobileFadeIn 0.3s ease-out forwards;
+  }
+  
+  .animate-mobile-slide-up {
+    animation: mobileSlideUp 0.4s ease-out forwards;
+  }
+  
+  @keyframes mobileFadeIn {
+    from {
+      opacity: 0;
+      transform: translateZ(0);
+    }
+    to {
+      opacity: 1;
+      transform: translateZ(0);
+    }
+  }
+  
+  @keyframes mobileSlideUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px) translateZ(0);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) translateZ(0);
+    }
+  }
+  
+  /* Mobile interaction states */
+  .mobile-tap-target {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  /* Mobile scroll optimizations */
+  .mobile-scroll-container {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    will-change: scroll-position;
+  }
+  
+  /* Mobile-optimized gradients */
+  @media (max-width: 768px) {
+    .bg-gradient-to-br {
+      background: linear-gradient(135deg, var(--tw-gradient-stops)) !important;
+    }
+    
+    /* Simplified backdrop blur for mobile */
+    .backdrop-blur-sm {
+      backdrop-filter: blur(2px) !important;
+      -webkit-backdrop-filter: blur(2px) !important;
+    }
+    
+    .backdrop-blur-md {
+      backdrop-filter: blur(4px) !important;
+      -webkit-backdrop-filter: blur(4px) !important;
+    }
+  }
+  
+  /* Low-end device optimizations */
+  @media (max-width: 480px) {
+    .backdrop-blur-sm,
+    .backdrop-blur-md,
+    .backdrop-blur-lg {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      background-color: rgba(0, 0, 0, 0.1) !important;
+    }
   }
 }
