@@ -1,25 +1,38 @@
 /* navbar */
 .nav {
-  @apply fixed top-0 z-40 flex w-full flex-row items-center justify-between px-[1rem] py-8 2xl:px-[17rem];
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  @apply fixed top-0 z-40 flex w-full flex-row items-center justify-between px-4 py-4 2xl:px-[17rem];
+  transition: all 0.3s ease;
+  min-height: 64px;
+}
+
+/* Mobile-specific navbar */
+@media (max-width: 768px) {
+  .nav {
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  /* Ensure navbar is always visible on mobile */
+  .nav {
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: translateY(0) !important;
+  }
 }
 
 .desktop-nav {
   @apply hidden items-center space-x-5 text-center sm:flex;
 }
 
-/* Mobile-specific navbar optimizations */
+/* Mobile menu improvements */
 @media (max-width: 768px) {
-  .nav {
-    padding: 1rem;
-    height: auto;
-    min-height: 60px;
-  }
-  
-  /* Ensure navbar content is visible */
-  .nav > * {
-    position: relative;
-    z-index: 10;
+  .mobile-menu {
+    @apply fixed inset-0 z-50 flex flex-col items-center justify-center space-y-8 bg-black/95 p-8;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
   }
 }
 

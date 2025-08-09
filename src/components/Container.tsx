@@ -6,11 +6,6 @@ import { cn, scrollTo } from "@/lib/utils";
 import Footer from "@/components/Footer";
 import { useRouter } from "next/router";
 import Preloader from "@/components/Preloader";
-import styles from "@/styles/Container.module.css";
-
-type IconProps = {
-  ["data-hide"]: boolean;
-};
 
 type ContainerProps = {
   children: React.ReactNode;
@@ -23,17 +18,7 @@ type NavProps = {
   text: string;
   href: string;
   i: number;
-  className?: string;
-};
-
-const variants = {
-  visible: (i: number) => ({
-    opacity: 1,
-    transition: {
-      delay: i * 0.12,
-    },
-  }),
-  hidden: { opacity: 0 },
+  isActive?: boolean;
 };
 
 const navLinks = [
@@ -57,32 +42,40 @@ function handleClick(e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) {
 
 function NavItem(props: NavProps) {
   return (
-    <motion.li
-      className={props.className}
-      variants={variants}
-      custom={props.i}
-      initial="hidden"
-      animate="visible"
-      exit="hidden"
+    <motion.a
+      href={props.href}
+      onClick={handleClick}
+      className={cn(
+        "relative px-4 py-2 text-sm font-medium text-white/70 transition-colors duration-300 hover:text-white",
+        props.isActive && "text-white"
+      )}
+      whileHover={{ 
+        scale: 1.05,
+        transition: { duration: 0.2 }
+      }}
+      whileTap={{ scale: 0.95 }}
     >
-      <a
-        href={props.href}
-        onClick={handleClick}
-        className={cn(props.i === 0 && "nav-active", "nav-link")}
-      >
-        {props.text}
-      </a>
-    </motion.li>
+      {props.text}
+      {props.isActive && (
+        <motion.div
+          className="absolute inset-0 bg-white/10 rounded-full -z-10"
+          layoutId="activeNav"
+          initial={false}
+          transition={{
+            type: "spring",
+            stiffness: 380,
+            damping: 30
+          }}
+        />
+      )}
+    </motion.a>
   );
 }
 
 export default function Container(props: ContainerProps) {
-  const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
-  const [isScrollingUp, setIsScrollingUp] = useState<boolean>(true);
-  const [lastScrollTop, setLastScrollTop] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isMobile, setIsMobile] = useState<boolean>(false);
+  const [activeSection, setActiveSection] = useState<string>("#home");
 
   const { children, ...customMeta } = props;
   const router = useRouter();
@@ -94,49 +87,40 @@ export default function Container(props: ContainerProps) {
     ...customMeta,
   };
 
-  // Check if mobile on mount and resize
+  // Handle scroll for navbar background and active section detection
   useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
+    let ticking = false;
     
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-    // handle scroll with navbar hide/show on scroll direction
-  useEffect(() => {
     const handleScroll = () => {
-      const currentScrollTop = window.scrollY;
-      
-      // Only show navbar background when scrolled past hero section (about 100px)
-      setIsScrolled(currentScrollTop > 100);
-      
-      // Detect scroll direction - only hide navbar on desktop when scrolling down
-      if (!isMobile && currentScrollTop > lastScrollTop && currentScrollTop > 200) {
-        // Scrolling down on desktop - hide navbar
-        setIsScrollingUp(false);
-      } else {
-        // Scrolling up, on mobile, or at the top - show navbar
-        setIsScrollingUp(true);
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          const currentScrollTop = window.scrollY;
+          setIsScrolled(currentScrollTop > 50);
+          
+          // Detect active section
+          const sections = navLinks.map(link => link.href);
+          const currentSection = sections.find(section => {
+            const element = document.querySelector(section);
+            if (element) {
+              const rect = element.getBoundingClientRect();
+              return rect.top <= 100 && rect.bottom >= 100;
+            }
+            return false;
+          });
+          
+          if (currentSection) {
+            setActiveSection(currentSection);
+          }
+          
+          ticking = false;
+        });
+        ticking = true;
       }
-      
-      // Always show navbar when at the very top
-      if (currentScrollTop <= 50) {
-        setIsScrollingUp(true);
-      }
-      
-      setLastScrollTop(currentScrollTop);
     };
 
-    window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, [lastScrollTop, isMobile]);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // preloader effect
   useEffect(() => {
@@ -181,115 +165,90 @@ export default function Container(props: ContainerProps) {
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/icon-192x192.png" />
       </Head>
-      <nav
-        className={cn(
-          styles.nav,
-          isScrolled
-            ? "bg-gradient-to-br from-background to-transparent shadow-md backdrop-blur transition-all duration-300"
-            : "bg-transparent",
-          !isScrollingUp && isScrolled && !isMobile
-            ? "transform -translate-y-full transition-transform duration-300"
-            : "transform translate-y-0 transition-transform duration-300"
-        )}
+      
+      {/* Desktop Logo Pill - Positioned to align with main content */}
+      <motion.div
+        className="fixed top-6 left-0 right-0 z-50 hidden sm:block pointer-events-none"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ 
+          type: "spring",
+          stiffness: 300,
+          damping: 30,
+          delay: 0.2
+        }}
       >
-        <div className="absolute inset-y-0 right-0 flex items-center sm:hidden">
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="inline-flex items-center justify-center rounded-md p-2 text-white hover:bg-white/10 transition-colors focus:outline-none"
-            aria-controls="mobile-menu"
-            aria-expanded="false"
+        <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div
+            className={cn(
+              "inline-block px-5 py-3 rounded-full backdrop-blur-md border border-white/10",
+              "transition-all duration-500 ease-out pointer-events-auto",
+              isScrolled 
+                ? "bg-black/80 shadow-2xl shadow-black/25" 
+                : "bg-white/5"
+            )}
+            initial={{ x: -100 }}
+            animate={{ x: 0 }}
+            transition={{ 
+              type: "spring",
+              stiffness: 300,
+              damping: 30,
+              delay: 0.3
+            }}
           >
-            <span className="sr-only">Open main menu</span>
-            <MenuIcon data-hide={isOpen} />
-            <CrossIcon data-hide={!isOpen} />
-          </button>
+            <Link href="/" className="text-lg font-semibold text-white hover:text-blue-400 transition-colors">
+              souvik
+            </Link>
+          </motion.div>
         </div>
-        <Link href="/">
-          <span className="text-lg font-semibold">souvik</span>
-        </Link>
+      </motion.div>
 
-        {/* Desktop menu */}
-        <ul className={styles["desktop-nav"]}>
+      {/* Desktop Floating Pill Navbar */}
+      <motion.nav
+        className={cn(
+          "fixed top-6 left-1/2 transform -translate-x-1/2 z-50 hidden sm:block",
+          "px-6 py-3 rounded-full backdrop-blur-md border border-white/10",
+          "transition-all duration-500 ease-out",
+          isScrolled 
+            ? "bg-black/80 shadow-2xl shadow-black/25" 
+            : "bg-white/5"
+        )}
+        initial={{ y: -100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ 
+          type: "spring",
+          stiffness: 300,
+          damping: 30,
+          delay: 0.1
+        }}
+      >
+        <div className="flex items-center space-x-1">
           {navLinks.map((link, i) => (
             <NavItem
               key={link.href}
               href={link.href}
               text={link.text}
               i={i}
-              className="text-base"
+              isActive={activeSection === link.href}
             />
           ))}
-        </ul>
+        </div>
+      </motion.nav>
 
-        {/* Mobile menu */}
-        <AnimatePresence key="menu">
-          {isOpen && (
-            <motion.div
-              className="fixed right-0 top-0 z-50 flex h-screen w-full flex-col justify-start overflow-y-hidden bg-background"
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.6, type: "spring", bounce: 0.15 }}
-            >
-              {/* Mobile menu header */}
-              <div className="flex h-16 w-full items-center justify-between px-4 border-b border-white/10">
-                <span className="text-lg font-medium text-white">Menu</span>
-                <button
-                  onClick={() => setIsOpen(!isOpen)}
-                  className="p-2 rounded-md hover:bg-white/10 transition-colors"
-                  aria-controls="mobile-menu"
-                  aria-expanded="false"
-                >
-                  <span className="sr-only">Close menu</span>
-                  <CrossIcon data-hide={!isOpen} />
-                </button>
-              </div>
-              
-              <div className="flex h-full flex-col items-start justify-between overflow-y-auto">
-                {/* Navigation Links */}
-                <ul className="flex w-full flex-col space-y-1 px-4 py-8">
-                  {navLinks.map((link) => (
-                    <li key={link.href}>
-                      <button 
-                        onClick={() => {
-                          setIsOpen(false);
-                          // Small delay to allow menu to close before scrolling
-                          setTimeout(() => {
-                            const element = document.querySelector(link.href);
-                            if (element) {
-                              element.scrollIntoView({ behavior: 'smooth' });
-                            }
-                          }, 300);
-                        }}
-                        className="w-full text-left py-4 px-2 text-xl font-light text-white hover:text-primary transition-colors border-b border-white/5 last:border-b-0"
-                      >
-                        {link.text}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Footer */}
-                <div className="w-full px-4 py-6 border-t border-white/10">
-                  <span className="text-sm text-muted-foreground">
-                    © {new Date().getFullYear()} Souvik Bagchi. All rights reserved.
-                  </span>
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-        <style jsx global>{`
-          html,
-          body {
-            overflow-y: ${isOpen ? "hidden" : "initial"};
-            scrollbar-width: ${isOpen ? "none" : "unset"};
-            -ms-overflow-style: ${isOpen ? "none" : "unset"};
-            touch-action: ${isOpen ? "none" : "unset"};
-            -ms-touch-action: ${isOpen ? "none" : "unset"};
-          }
-        `}</style>
-      </nav>
+      {/* Mobile Navbar - Just Logo */}
+      <motion.nav
+        className="fixed top-0 left-0 right-0 z-[110] sm:hidden px-4 py-4"
+        initial={{ y: -100 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
+        <div className="flex items-center justify-start">
+          {/* Logo Only */}
+          <Link href="/" className="text-lg font-semibold text-white">
+            souvik
+          </Link>
+        </div>
+      </motion.nav>
 
       {/* Preloader */}
       <AnimatePresence mode="wait">
@@ -300,62 +259,5 @@ export default function Container(props: ContainerProps) {
       <main className={cn("w-full", props.className)}>{children}</main>
       <Footer />
     </>
-  );
-}
-
-function MenuIcon(props: IconProps) {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      className="absolute h-5 w-5 text-neutral-100"
-      width="20"
-      height="20"
-      viewBox="0 0 20 20"
-      fill="none"
-      {...props}
-    >
-      <path
-        d="M2.5 2.5H17.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M2.5 7.5H17.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M2.5 12.5H17.5"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function CrossIcon(props: IconProps) {
-  return (
-    <svg
-      className="absolute h-5 w-5 text-neutral-100"
-      viewBox="0 0 24 24"
-      width="24"
-      height="24"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      fill="none"
-      shapeRendering="geometricPrecision"
-      {...props}
-    >
-      <path d="M18 6L6 18" />
-      <path d="M6 6l12 12" />
-    </svg>
   );
 }
