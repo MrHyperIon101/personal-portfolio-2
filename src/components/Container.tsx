@@ -111,10 +111,11 @@ export default function Container(props: ContainerProps) {
     const handleScroll = () => {
       const currentScrollTop = window.scrollY;
       
-      setIsScrolled(currentScrollTop > 0);
+      // Only show navbar background when scrolled past hero section (about 100px)
+      setIsScrolled(currentScrollTop > 100);
       
       // Detect scroll direction - only hide navbar on desktop when scrolling down
-      if (!isMobile && currentScrollTop > lastScrollTop && currentScrollTop > 100) {
+      if (!isMobile && currentScrollTop > lastScrollTop && currentScrollTop > 200) {
         // Scrolling down on desktop - hide navbar
         setIsScrollingUp(false);
       } else {

@@ -517,38 +517,6 @@ export default function Home() {
   }, [isMobile]);  return (
     <MobilePerformanceMonitor enableMonitoring={process.env.NODE_ENV === 'development'}>
       <Container>
-        {/* Mobile navbar positioning fix */}
-        {isMobile && (
-          <style jsx global>{`
-            @media (max-width: 768px) {
-              .nav, [class*="nav"] {
-                position: fixed !important;
-                top: 0 !important;
-                left: 0 !important;
-                right: 0 !important;
-                z-index: 9999 !important;
-                width: 100vw !important;
-                height: 60px !important;
-                margin: 0 !important;
-                padding: 0.75rem 1rem !important;
-                box-sizing: border-box !important;
-                transform: translate3d(0, 0, 0) !important;
-                will-change: auto !important;
-                contain: layout style paint !important;
-                display: flex !important;
-                align-items: center !important;
-                justify-content: space-between !important;
-                background: rgba(15, 15, 23, 0.95) !important;
-                backdrop-filter: blur(8px) !important;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
-              }
-              
-              main {
-                padding-top: 60px !important;
-              }
-            }
-          `}</style>
-        )}
         <div ref={refScrollContainer} style={isMobile ? mobileCSSOptimizations.optimizedScroll : undefined}>
         {/* Background Gradient */}
         <div className="fixed inset-0 -z-20 bg-gradient-to-br from-background via-background to-muted/20" />
