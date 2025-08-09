@@ -1,6 +1,7 @@
 /* navbar */
 .nav {
   @apply fixed top-0 z-40 flex w-full flex-row items-center justify-between px-[1rem] py-8 2xl:px-[17rem];
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .desktop-nav {
@@ -10,10 +11,15 @@
 /* Mobile-specific navbar optimizations */
 @media (max-width: 768px) {
   .nav {
-    padding: 0.75rem 1rem;
+    padding: 1rem;
     height: auto;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    min-height: 60px;
+  }
+  
+  /* Ensure navbar content is visible */
+  .nav > * {
+    position: relative;
+    z-index: 10;
   }
 }
 

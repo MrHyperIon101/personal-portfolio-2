@@ -106,7 +106,7 @@ export default function Container(props: ContainerProps) {
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  // handle scroll with navbar hide/show on scroll direction
+    // handle scroll with navbar hide/show on scroll direction
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollTop = window.scrollY;
@@ -119,7 +119,12 @@ export default function Container(props: ContainerProps) {
         // Scrolling down on desktop - hide navbar
         setIsScrollingUp(false);
       } else {
-        // Scrolling up or on mobile - show navbar
+        // Scrolling up, on mobile, or at the top - show navbar
+        setIsScrollingUp(true);
+      }
+      
+      // Always show navbar when at the very top
+      if (currentScrollTop <= 50) {
         setIsScrollingUp(true);
       }
       
@@ -190,10 +195,7 @@ export default function Container(props: ContainerProps) {
         <div className="absolute inset-y-0 right-0 flex items-center sm:hidden">
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className={cn(
-              styles.burger,
-              "inline-flex transform items-center justify-center rounded-md p-2 transition-all duration-300 focus:outline-none",
-            )}
+            className="inline-flex items-center justify-center rounded-md p-2 text-white hover:bg-white/10 transition-colors focus:outline-none"
             aria-controls="mobile-menu"
             aria-expanded="false"
           >
@@ -223,42 +225,52 @@ export default function Container(props: ContainerProps) {
         <AnimatePresence key="menu">
           {isOpen && (
             <motion.div
-              className="fixed right-0 top-0 z-40 flex h-screen w-full flex-col justify-start overflow-y-hidden bg-background"
+              className="fixed right-0 top-0 z-50 flex h-screen w-full flex-col justify-start overflow-y-hidden bg-background"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
-              transition={{ duration: 1, type: "spring", bounce: 0.25 }}
+              transition={{ duration: 0.6, type: "spring", bounce: 0.15 }}
             >
-              {/* Expandable menu */}
-              <div className="flex h-20 max-h-20 min-h-[60px] w-full items-center justify-between border-b pl-[22px] pr-1">
-                <span className="text-base font-medium lowercase">Menu</span>
+              {/* Mobile menu header */}
+              <div className="flex h-16 w-full items-center justify-between px-4 border-b border-white/10">
+                <span className="text-lg font-medium text-white">Menu</span>
                 <button
                   onClick={() => setIsOpen(!isOpen)}
-                  className={styles.burger}
+                  className="p-2 rounded-md hover:bg-white/10 transition-colors"
                   aria-controls="mobile-menu"
                   aria-expanded="false"
                 >
-                  <span className="sr-only">Open main menu</span>
+                  <span className="sr-only">Close menu</span>
                   <CrossIcon data-hide={!isOpen} />
                 </button>
               </div>
+              
               <div className="flex h-full flex-col items-start justify-between overflow-y-auto">
-                {/* Links */}
-                <ul className="flex min-h-fit w-full flex-col items-start space-y-6 px-[22px] py-[58px]">
-                  {navLinks.map((link, i) => (
-                    <button key={link.href} onClick={() => setIsOpen(false)}>
-                      <NavItem
-                        href={link.href}
-                        text={link.text}
-                        i={i}
-                        className="text-xl"
-                      />
-                    </button>
+                {/* Navigation Links */}
+                <ul className="flex w-full flex-col space-y-1 px-4 py-8">
+                  {navLinks.map((link) => (
+                    <li key={link.href}>
+                      <button 
+                        onClick={() => {
+                          setIsOpen(false);
+                          // Small delay to allow menu to close before scrolling
+                          setTimeout(() => {
+                            const element = document.querySelector(link.href);
+                            if (element) {
+                              element.scrollIntoView({ behavior: 'smooth' });
+                            }
+                          }, 300);
+                        }}
+                        className="w-full text-left py-4 px-2 text-xl font-light text-white hover:text-primary transition-colors border-b border-white/5 last:border-b-0"
+                      >
+                        {link.text}
+                      </button>
+                    </li>
                   ))}
                 </ul>
 
                 {/* Footer */}
-                <div className="flex min-h-fit w-full flex-col space-y-8 px-[22px] py-10">
+                <div className="w-full px-4 py-6 border-t border-white/10">
                   <span className="text-sm text-muted-foreground">
                     © {new Date().getFullYear()} Souvik Bagchi. All rights reserved.
                   </span>
