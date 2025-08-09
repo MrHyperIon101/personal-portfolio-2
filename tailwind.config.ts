@@ -86,10 +86,9 @@ const config = {
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-        "fade-in-up": "fade-in-up 0.5s ease-out",
-        "scale-in": "scale-in 0.3s ease-out",
+        shimmer: 'shimmer 0.8s ease-out',
+        'border-shimmer': 'border-shimmer 1.5s ease-in-out infinite',
+        'spin-slow': 'spin-slow 3s linear infinite',
       },
       // Mac-specific responsive breakpoints
       screens: {

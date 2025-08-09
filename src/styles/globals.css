@@ -38,152 +38,356 @@
   }
 }
 
-/* global elements */
+/* ULTRA-SMOOTH SCROLLING OPTIMIZATION SYSTEM */
 @layer base {
-  html[data-scroll-orientation="horizontal"] {
-    body {
-      @apply w-fit;
-    }
-    [data-scroll-container] {
-      @apply flex;
-    }
-  }
-  
-  /* Mobile-optimized base styles */
-  * {
-    @apply border-border;
-    /* Mobile performance optimizations */
-    box-sizing: border-box;
-  }
-  
-  /* Mobile-specific optimizations */
-  @media (max-width: 768px) {
-    * {
-      /* Force hardware acceleration on mobile */
-      -webkit-transform: translateZ(0);
-      transform: translate3d(0, 0, 0);
-      backface-visibility: hidden;
-      perspective: 1000px;
-      /* Optimize scrolling on mobile */
-      -webkit-overflow-scrolling: touch;
-      /* Disable text selection on mobile for better performance */
-      -webkit-user-select: none;
-      user-select: none;
-      /* Disable tap highlighting */
-      -webkit-tap-highlight-color: transparent;
-      /* Paint containment for better performance */
-      contain: paint;
-    }
-    
-    /* Aggressive scroll optimizations */
-    html {
-      scroll-behavior: auto !important; /* Disable smooth scrolling */
-      -webkit-overflow-scrolling: touch;
-    }
-    
-    body {
-      overscroll-behavior: none;
-      touch-action: pan-y pinch-zoom;
-      position: relative;
-      overflow-x: hidden;
-    }
-    
-    /* Optimize touch interactions */
-    button, a, [role="button"] {
-      -webkit-user-select: none;
-      user-select: none;
-      touch-action: manipulation;
-    }
-    
-    /* Completely disable animations on mobile for performance */
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      transition-delay: 0ms !important;
-    }
-    
-    /* Disable hover effects on mobile */
-    *:hover {
-      transform: none !important;
-      transition: none !important;
-    }
-    
-    /* Disable complex effects on mobile */
-    .backdrop-blur-sm,
-    .backdrop-blur,
-    .backdrop-blur-md {
-      backdrop-filter: none !important;
-      background: rgba(0, 0, 0, 0.5) !important;
-    }
-    
-    /* Simplify gradients */
-    .bg-gradient-to-r,
-    .bg-gradient-to-b,
-    .bg-gradient-to-t,
-    .bg-gradient-to-l {
-      background: linear-gradient(to bottom, #000, #111) !important;
-    }
-    
-    /* Disable fixed backgrounds */
-    .bg-fixed {
-      background-attachment: scroll !important;
-    }
-    
-    /* Force simple transforms */
-    [style*="transform"] {
-      transform: translate3d(0, 0, 0) !important;
-    }
-  }
-  
-  /* Low-end device optimizations */
-  @media (max-width: 480px) {
-    * {
-      /* Disable complex animations on very small screens */
-      animation: none !important;
-      transition: opacity 0.2s ease !important;
-    }
-  }
-  
-  * {
-    @apply border-border;
-  }
+  /* Universal ultra-smooth scroll base */
   html {
-    @apply antialiased;
-    /* Better font rendering on Mac */
+    scroll-behavior: smooth !important;
+    scroll-padding-top: 80px;
+    /* Force hardware acceleration for ultra-smooth scrolling */
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+    /* Optimized font rendering */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    /* Optimize performance on Mac */
+    text-rendering: optimizeSpeed;
+    /* Ultra-smooth scrolling on iOS */
+    -webkit-overflow-scrolling: touch;
+    /* Prevent scroll jank */
+    overscroll-behavior: contain;
+    scroll-snap-type: y proximity;
+  }
+
+  body {
+    /* Ultra-smooth scrolling optimizations */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scroll-behavior: smooth;
+    /* Force GPU acceleration */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    /* Optimize paint and composite layers */
+    will-change: scroll-position;
+    contain: layout style paint;
+    /* Prevent horizontal scroll jank */
+    overflow-x: hidden;
+    /* Smooth momentum scrolling on mobile */
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Ultra-optimized element performance */
+  * {
+    box-sizing: border-box;
+    /* Force hardware acceleration on all elements */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    /* Optimize compositing */
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    /* Smooth sub-pixel rendering */
+    -webkit-font-smoothing: subpixel-antialiased;
+    /* Optimize paint containment */
+    contain: layout style;
+  }
+
+  /* Section scroll optimization */
+  section {
+    scroll-margin-top: 80px;
+    /* Optimize scroll snap */
+    scroll-snap-align: start;
+    /* Force GPU layer */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    /* Optimize paint containment */
+    contain: layout style paint;
+  }
+
+  /* Ultra-smooth animation base */
+  *,
+  *::before,
+  *::after {
+    /* Optimize all animations for 60fps+ */
+    animation-fill-mode: both;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    /* Force GPU acceleration */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    /* Optimize compositing */
+    will-change: auto;
+  }
+}
+
+/* DESKTOP ULTRA-SMOOTH SCROLLING */
+@media (min-width: 769px) {
+  html {
+    /* Ultra-smooth CSS scroll on desktop */
+    scroll-behavior: smooth !important;
+    scroll-padding-top: 100px;
+  }
+
+  /* Optimize all scrollable containers */
+  * {
+    /* Buttery smooth animations */
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    /* Force 60fps+ performance */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    /* Optimize compositing layers */
+    will-change: auto;
+  }
+
+  /* Ultra-smooth hover effects */
+  *:hover {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Optimize viewport containers */
+  main, section, div {
+    /* Enable smooth scrolling */
+    scroll-behavior: smooth;
+    /* Optimize paint containment */
+    contain: layout style;
+  }
+}
+
+/* MOBILE ULTRA-SMOOTH SCROLLING */
+@media (max-width: 768px) {
+  html {
+    /* Native smooth scrolling on mobile */
+    scroll-behavior: smooth !important;
+    -webkit-overflow-scrolling: touch !important;
+    /* Prevent scroll bounce */
+    overscroll-behavior: contain;
+    /* Optimize scroll performance */
+    scroll-padding-top: 80px;
+  }
+
+  body {
+    /* Ultra-smooth mobile scrolling */
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain;
+    /* Prevent horizontal scroll */
+    overflow-x: hidden;
+    /* Touch action optimization */
+    touch-action: pan-y pinch-zoom;
+  }
+
+  /* Optimize all mobile elements for smooth scroll */
+  * {
+    /* Force hardware acceleration */
+    -webkit-transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0);
+    /* Optimize mobile animations */
+    animation-duration: 0.3s !important;
+    transition-duration: 0.3s !important;
+    /* Better mobile compositing */
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  /* Optimize touch interactions */
+  button, a, [role="button"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    /* Smooth mobile interactions */
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Mobile scroll containers */
+  main, section {
+    /* Smooth mobile scrolling */
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    /* Optimize mobile paint */
+    contain: layout style paint;
+  }
+}
+  
+/* ULTRA-SMOOTH ANIMATION KEYFRAMES */
+@layer base {
+  /* Ultra-smooth shimmer animation - 60fps optimized */
+  @keyframes shimmer {
+    0% {
+      transform: translate3d(-150%, 0, 0) skewX(-12deg);
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(250%, 0, 0) skewX(-12deg);
+      opacity: 0;
+    }
+  }
+
+  /* Ultra-smooth border shimmer - GPU accelerated */
+  @keyframes border-shimmer {
+    0% {
+      transform: translate3d(-100%, 0, 0) skewX(-12deg);
+    }
+    100% {
+      transform: translate3d(200%, 0, 0) skewX(-12deg);
+    }
+  }
+
+  /* Ultra-smooth spin animation - perfect 60fps */
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg) translateZ(0);
+    }
+    100% {
+      transform: rotate(360deg) translateZ(0);
+    }
+  }
+
+  /* Ultra-smooth fade animations */
+  @keyframes fadeInUp {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes fadeInScale {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 0, 0) scale(0.95);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  /* Ultra-smooth slide animations */
+  @keyframes slideInLeft {
+    0% {
+      opacity: 0;
+      transform: translate3d(-30px, 0, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes slideInRight {
+    0% {
+      opacity: 0;
+      transform: translate3d(30px, 0, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  /* Ultra-smooth rotation animation */
+  @keyframes smoothRotate {
+    0% {
+      transform: rotate(0deg) translateZ(0);
+    }
+    100% {
+      transform: rotate(360deg) translateZ(0);
+    }
+  }
+
+  /* Ultra-smooth pulse animation */
+  @keyframes smoothPulse {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1) translateZ(0);
+    }
+    50% {
+      opacity: 0.8;
+      transform: scale(1.05) translateZ(0);
+    }
+  }
+
+  /* Ultra-smooth bounce animation */
+  @keyframes smoothBounce {
+    0%, 20%, 53%, 80%, 100% {
+      transform: translate3d(0, 0, 0);
+    }
+    40%, 43% {
+      transform: translate3d(0, -6px, 0);
+    }
+    70% {
+      transform: translate3d(0, -3px, 0);
+    }
+    90% {
+      transform: translate3d(0, -1px, 0);
+    }
+  }
+}/* ULTRA-SMOOTH GENERAL STYLES */
+@layer base {
+  * {
+    @apply border-border;
+  }
+  
+  html {
+    @apply antialiased;
+    /* Ultra-smooth font rendering */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* Ultra-smooth scrolling base */
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;
+    /* Force hardware acceleration */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    /* Optimize scrolling on all devices */
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: smooth;
+  }
+  
+  body {
+    @apply bg-background text-foreground;
+    /* Remove cursor-wait for better UX */
+    cursor: default;
+    /* Ultra-smooth scrolling optimizations */
+    -webkit-overflow-scrolling: touch;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    /* Optimize for smooth scrolling */
+    will-change: scroll-position;
+    /* Prevent horizontal scroll jank */
+    overflow-x: hidden;
+    /* Smooth overscroll behavior */
+    overscroll-behavior: contain;
+  }
+  
+  section {
+    scroll-margin-top: 80px;
+    /* Ultra-smooth scroll snap */
+    scroll-snap-align: start;
+    /* Force GPU layer for smooth scrolling */
     -webkit-transform: translateZ(0);
     transform: translateZ(0);
   }
-  body {
-    @apply bg-background text-foreground cursor-wait;
-    /* Improve scroll performance on Mac */
-    -webkit-overflow-scrolling: touch;
-    /* Better GPU acceleration on Mac */
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    /* Optimize compositing on Mac */
-    will-change: auto;
-  }
-  section {
-    scroll-margin-top: 60px;
-  }
   
-  /* Optimize animations for Mac */
+  /* Ultra-smooth animations for reduced motion */
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
+      animation-duration: 0.3s !important;
       animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
+      transition-duration: 0.3s !important;
     }
   }
   
-  /* Mac-specific optimizations */
+  /* Ultra-smooth backdrop blur support */
   @supports (-webkit-backdrop-filter: blur(10px)) {
     .backdrop-blur-sm {
       -webkit-backdrop-filter: blur(4px);
@@ -193,94 +397,128 @@
       -webkit-backdrop-filter: blur(12px);
       backdrop-filter: blur(12px);
     }
+    .backdrop-blur-lg {
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
   }
 }
 
-/* custom scrollbar */
+/* ULTRA-SMOOTH CUSTOM SCROLLBAR */
 @layer base {
-  /* Mac-optimized scrollbar styling */
+  /* Ultra-smooth scrollbar styling */
   ::-webkit-scrollbar {
-    @apply h-2 w-2 transition;
-    /* Better on Mac Safari */
+    width: 8px;
+    height: 8px;
+    /* Smooth scrollbar interactions */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* Better appearance on all devices */
     -webkit-appearance: none;
   }
+  
   ::-webkit-scrollbar-track {
     @apply bg-background;
     border-radius: 10px;
+    /* Smooth track animations */
+    transition: background-color 0.3s ease;
   }
+  
   ::-webkit-scrollbar-thumb {
     @apply bg-muted;
     border-radius: 10px;
-    /* Better shadow on Mac */
-    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
-  }
-  ::-webkit-scrollbar-thumb:active {
-    @apply bg-primary;
+    /* Ultra-smooth thumb interactions */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    /* Better shadow for depth */
+    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.2);
   }
   
-  /* Hide scrollbar on Mac when not needed */
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground;
+    /* Smooth hover transition */
+    transition: all 0.2s ease;
+  }
+  
+  ::-webkit-scrollbar-thumb:active {
+    @apply bg-primary;
+    /* Smooth active state */
+    transition: all 0.1s ease;
+  }
+  
+  /* Ultra-smooth scrollbar corner */
+  ::-webkit-scrollbar-corner {
+    @apply bg-background;
+  }
+  
+  /* Hide scrollbar on touch devices for cleaner look */
   @media (pointer: coarse) {
     ::-webkit-scrollbar {
-      display: none;
+      width: 4px;
+      height: 4px;
     }
+  }
+  
+  /* Firefox smooth scrollbar */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted)) hsl(var(--background));
   }
 }
 
-/* custom styles */
+/* ULTRA-SMOOTH CUSTOM STYLES */
 @layer base {
   .clash-grotesk {
     font-family: "ClashGrotesk-Variable", sans-serif;
-    /* Better font rendering on Mac */
+    /* Ultra-smooth font rendering */
     -webkit-font-feature-settings: "kern" 1;
     font-feature-settings: "kern" 1;
     -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+  
   .text-gradient {
     @apply bg-gradient-to-br from-primary to-secondary bg-clip-text text-transparent;
-    /* Better gradient support on Mac Safari */
+    /* Ultra-smooth gradient support */
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    /* Force GPU acceleration for smooth gradients */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
   }
+  
   .nav-active {
     color: rgb(226 232 240) !important;
     @apply text-sm lowercase tracking-tight text-slate-200;
-  }
-  .nav-link {
-    /* Remove the styles from nav-link class */
-    @apply text-sm lowercase tracking-tight text-slate-400;
-  }
-
-  /* Mac-optimized animations */
-  @keyframes blink {
-    from {
-      opacity: 1;
-    }
-    to {
-      opacity: 0;
-    }
-  }
-  .animate-blink {
-    animation: blink 1s infinite;
+    /* Ultra-smooth nav transitions */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
   
-  /* Performance optimized animations for Mac */
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(20px) translateZ(0);
-    }
-    to {
+  .nav-link {
+    @apply text-sm lowercase tracking-tight text-slate-400;
+    /* Ultra-smooth nav link transitions */
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Ultra-smooth blinking animation */
+  @keyframes blink {
+    0%, 50% {
       opacity: 1;
-      transform: translateY(0) translateZ(0);
     }
+    51%, 100% {
+      opacity: 0;
+    }
+  }
+  
+  .animate-blink {
+    animation: blink 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
   
   .animate-fade-in-up {
-    animation: fadeInUp 0.6s ease-out forwards;
+    animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
 
-  /* text truncation utilities */
+  /* Ultra-smooth text utilities */
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -297,15 +535,14 @@
     overflow: hidden;
   }
   
-  /* Mac performance optimizations */
+  /* Ultra-smooth performance utilities */
   .will-change-transform {
     will-change: transform;
-    /* Better 3D acceleration on Mac */
     -webkit-transform: translateZ(0);
     transform: translateZ(0);
   }
   
-  /* Better blur effects on Mac */
+  /* Ultra-smooth blur effects */
   .blur-sm {
     filter: blur(4px);
     -webkit-filter: blur(4px);
@@ -331,88 +568,131 @@
     -webkit-filter: blur(40px);
   }
   
-  /* Better shadow support on Mac */
+  /* Ultra-smooth shadows */
   .shadow-2xl {
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
     -webkit-box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
   }
 }
 
-/* Mobile-specific utilities */
-@layer utilities {
-  /* Mobile-optimized animations */
-  .animate-mobile-fade-in {
-    animation: mobileFadeIn 0.3s ease-out forwards;
+/* ULTRA-SMOOTH RESPONSIVE OPTIMIZATIONS */
+@media (max-width: 768px) {
+  /* Mobile ultra-smooth optimizations */
+  .backdrop-blur-sm {
+    backdrop-filter: blur(2px) !important;
+    -webkit-backdrop-filter: blur(2px) !important;
   }
   
-  .animate-mobile-slide-up {
-    animation: mobileSlideUp 0.4s ease-out forwards;
+  .backdrop-blur-md {
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
   }
   
-  @keyframes mobileFadeIn {
-    from {
-      opacity: 0;
-      transform: translateZ(0);
-    }
-    to {
-      opacity: 1;
-      transform: translateZ(0);
-    }
-  }
-  
-  @keyframes mobileSlideUp {
-    from {
-      opacity: 0;
-      transform: translateY(10px) translateZ(0);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) translateZ(0);
-    }
-  }
-  
-  /* Mobile interaction states */
+  /* Ultra-smooth mobile interactions */
   .mobile-tap-target {
     min-height: 44px;
     min-width: 44px;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
-  
-  /* Mobile scroll optimizations */
-  .mobile-scroll-container {
+}
+
+@media (max-width: 480px) {
+  /* Low-end device optimizations while maintaining smoothness */
+  .backdrop-blur-sm,
+  .backdrop-blur-md {
+    backdrop-filter: blur(1px) !important;
+    -webkit-backdrop-filter: blur(1px) !important;
+  }
+}
+
+/* ULTRA-SMOOTH SCROLL SNAP POINTS */
+@layer base {
+  .scroll-snap-container {
+    scroll-snap-type: y mandatory;
     -webkit-overflow-scrolling: touch;
+  }
+  
+  .scroll-snap-item {
+    scroll-snap-align: start;
+    scroll-margin-top: 80px;
+  }
+}
+
+/* ULTRA-SMOOTH UTILITY CLASSES */
+@layer utilities {
+  /* Ultra-smooth scrolling utilities */
+  .ultra-smooth-scroll {
     scroll-behavior: smooth;
-    will-change: scroll-position;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    scroll-snap-type: y proximity;
   }
   
-  /* Mobile-optimized gradients */
-  @media (max-width: 768px) {
-    .bg-gradient-to-br {
-      background: linear-gradient(135deg, var(--tw-gradient-stops)) !important;
-    }
-    
-    /* Simplified backdrop blur for mobile */
-    .backdrop-blur-sm {
-      backdrop-filter: blur(2px) !important;
-      -webkit-backdrop-filter: blur(2px) !important;
-    }
-    
-    .backdrop-blur-md {
-      backdrop-filter: blur(4px) !important;
-      -webkit-backdrop-filter: blur(4px) !important;
-    }
+  .smooth-scroll-section {
+    scroll-snap-align: start;
+    scroll-margin-top: 80px;
   }
   
-  /* Low-end device optimizations */
-  @media (max-width: 480px) {
-    .backdrop-blur-sm,
-    .backdrop-blur-md,
-    .backdrop-blur-lg {
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      background-color: rgba(0, 0, 0, 0.1) !important;
-    }
+  /* Ultra-smooth animation utilities */
+  .ultra-smooth-transition {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+  }
+  
+  .ultra-smooth-hover {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+  }
+  
+  .ultra-smooth-hover:hover {
+    transform: translateY(-2px) translateZ(0);
+  }
+  
+  /* Ultra-smooth fade animations */
+  .animate-ultra-fade-in {
+    animation: fadeInScale 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  
+  .animate-ultra-slide-up {
+    animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  
+  .animate-ultra-slide-left {
+    animation: slideInLeft 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  
+  .animate-ultra-slide-right {
+    animation: slideInRight 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  
+  /* Ultra-smooth performance optimizations */
+  .ultra-smooth-gpu {
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    will-change: transform;
+  }
+  
+  .ultra-smooth-contain {
+    contain: layout style paint;
+  }
+  
+  /* Ultra-smooth interaction utilities */
+  .ultra-smooth-tap {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  
+  /* Ultra-smooth text rendering */
+  .ultra-smooth-text {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 }
 

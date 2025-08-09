@@ -16,7 +16,7 @@ import {
 import { TriangleDownIcon } from "@radix-ui/react-icons";
 import Spline from "@splinetool/react-spline";
 import Link from "next/link";
-import { cn, scrollTo } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import VanillaTilt from "vanilla-tilt";
@@ -24,13 +24,11 @@ import { motion } from "framer-motion";
 import Container from "@/components/Container";
 import { 
   getMacOptimizedConfig, 
-  createMacOptimizedScrollHandler,
   isMacDevice,
   prefersReducedMotion as checkReducedMotion 
 } from "@/lib/macOptimizations";
 import {
   getMobileOptimizedConfig,
-  createMobileOptimizedScrollHandler,
   isMobileDevice,
   isTabletDevice,
   getMobileGestureSettings,
@@ -279,12 +277,6 @@ const projects = [
     href: "https://studio--financeflow-5pu0m.us-central1.hosted.app/dashboard",
   },
   {
-    title: "Cognito - AI Chatbot",
-    description: "Next-generation conversational intelligence hub",
-    image: "https://images.unsplash.com/photo-1531746790731-6c087fecd65a?w=600&h=300&fit=crop&auto=format",
-    href: "https://chatbot.bytepinai.com/",
-  },
-  {
     title: "EVENTIQ",
     description: "Comprehensive event management application",
     image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&h=300&fit=crop&auto=format",
@@ -400,66 +392,210 @@ export default function Home() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Optimized scroll handler with mobile and Mac-specific throttling
+  // Ultra-smooth optimized scroll handler with advanced RAF throttling
   useEffect(() => {
     const sections = document.querySelectorAll("section");
     const navLinks = document.querySelectorAll(".nav-link");
 
-    async function getLocomotive() {
-      // Disabled for better performance on mobile and Mac
-      // const { default: LocomotiveScroll } = await import("locomotive-scroll");
-      // new LocomotiveScroll({
-      //   el: refScrollContainer.current ?? new HTMLElement(),
-      //   smooth: true,
-      // });
-    }
+    // Ultra-smooth scroll handler with RAF optimization
+    const createUltraSmoothScrollHandler = () => {
+      let ticking = false;
+      let lastScrollY = 0;
+      
+      return () => {
+        const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        
+        // Skip if scroll position hasn't changed significantly
+        if (Math.abs(currentScrollY - lastScrollY) < 1 && ticking) return;
+        
+        if (!ticking) {
+          requestAnimationFrame(() => {
+            let current = "";
+            const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+            
+            setIsScrolled(scrollY > 10);
 
-    // Choose appropriate scroll handler based on device type
-    const handleScroll = isMobile 
-      ? createMobileOptimizedScrollHandler(() => {
-          let current = "";
-          setIsScrolled(window.scrollY > 0);
+            // Ultra-smooth section detection with optimized thresholds
+            sections.forEach((section) => {
+              const rect = section.getBoundingClientRect();
+              const elementTop = rect.top + scrollY;
+              const offset = isMobile ? 150 : 200; // Optimized offset for each device
+              
+              if (scrollY >= elementTop - offset) {
+                current = section.getAttribute("id") ?? "";
+              }
+            });
 
-          sections.forEach((section) => {
-            const sectionTop = section.offsetTop;
-            if (window.scrollY >= sectionTop - 200) { // Reduced threshold for mobile
-              current = section.getAttribute("id") ?? "";
-            }
+            // Ultra-smooth nav link updates with minimal DOM manipulation
+            navLinks.forEach((li) => {
+              const href = li.getAttribute("href");
+              const shouldBeActive = href === `#${current}`;
+              const isCurrentlyActive = li.classList.contains("nav-active");
+              
+              if (shouldBeActive && !isCurrentlyActive) {
+                li.classList.add("nav-active");
+              } else if (!shouldBeActive && isCurrentlyActive) {
+                li.classList.remove("nav-active");
+              }
+            });
+            
+            lastScrollY = scrollY;
+            ticking = false;
           });
+          ticking = true;
+        }
+      };
+    };
 
-          navLinks.forEach((li) => {
-            li.classList.remove("nav-active");
-            if (li.getAttribute("href") === `#${current}`) {
-              li.classList.add("nav-active");
-            }
-          });
-        })
-      : createMacOptimizedScrollHandler(() => {
-          let current = "";
-          setIsScrolled(window.scrollY > 0);
+    const ultraSmoothScrollHandler = createUltraSmoothScrollHandler();
 
-          sections.forEach((section) => {
-            const sectionTop = section.offsetTop;
-            if (window.scrollY >= sectionTop - 250) {
-              current = section.getAttribute("id") ?? "";
-            }
-          });
+    // Add ultra-smooth scroll listener with optimized options
+    window.addEventListener("scroll", ultraSmoothScrollHandler, { passive: true });
 
-          navLinks.forEach((li) => {
-            li.classList.remove("nav-active");
-            if (li.getAttribute("href") === `#${current}`) {
-              li.classList.add("nav-active");
-            }
-          });
-        });
+    // Ultra-smooth page initialization
+    const initUltraSmoothScrolling = () => {
+      // Optimize document scrolling
+      document.documentElement.style.scrollBehavior = 'smooth';
+      document.body.style.overflowX = 'hidden';
+      document.body.style.overscrollBehavior = 'contain';
+      
+      // Force hardware acceleration on animated elements
+      const animatedElements = document.querySelectorAll('[class*="motion"], [class*="animate"]');
+      animatedElements.forEach(el => {
+        const element = el as HTMLElement;
+        element.style.transform = 'translateZ(0)';
+        element.style.willChange = 'transform';
+      });
+    };
 
-    void getLocomotive();
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    const initTimer = setTimeout(initUltraSmoothScrolling, 100);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", ultraSmoothScrollHandler);
+      clearTimeout(initTimer);
     };
   }, [isMobile]);
+
+  // Ultra-smooth motion variants optimized for 60fps+ performance
+  const getUltraSmoothVariants = () => {
+    const baseTransition = {
+      duration: 0.6,
+      ease: [0.4, 0, 0.2, 1], // Ultra-smooth cubic bezier
+    };
+
+    const ultraSmoothVariants = {
+      container: {
+        hidden: { opacity: 0 },
+        visible: {
+          opacity: 1,
+          transition: {
+            delayChildren: 0.1,
+            staggerChildren: isMobile ? 0.05 : 0.08,
+            ...baseTransition
+          }
+        }
+      },
+      item: {
+        hidden: { 
+          opacity: 0, 
+          y: isMobile ? 15 : 25,
+          scale: 0.98,
+          filter: "blur(1px)"
+        },
+        visible: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          filter: "blur(0px)",
+          transition: baseTransition
+        }
+      },
+      hero: {
+        hidden: {
+          opacity: 0,
+          y: 30,
+          scale: 0.95
+        },
+        visible: {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          transition: {
+            ...baseTransition,
+            delay: 0.2
+          }
+        }
+      },
+      card: {
+        hidden: {
+          opacity: 0,
+          y: 20,
+          rotateY: 5,
+          scale: 0.95
+        },
+        visible: {
+          opacity: 1,
+          y: 0,
+          rotateY: 0,
+          scale: 1,
+          transition: baseTransition
+        }
+      }
+    };
+
+    // Use aggressive mobile variants if on mobile for performance
+    return isMobile ? getAggressiveMobileVariants() : ultraSmoothVariants;
+  };
+
+  // Ultra-smooth gesture settings
+  const getUltraSmoothGestureSettings = () => {
+    if (isMobile) return getMobileGestureSettings();
+
+    return {
+      whileHover: { 
+        scale: 1.02, 
+        y: -5,
+        transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] }
+      },
+      whileTap: { 
+        scale: 0.98,
+        transition: { duration: 0.1, ease: [0.4, 0, 0.2, 1] }
+      }
+    };
+  };
+
+  const ultraSmoothVariants = getUltraSmoothVariants();
+  const ultraSmoothGestures = getUltraSmoothGestureSettings();
+
+  // Ultra-smooth scroll utility functions
+  const ultraSmoothScrollTo = (element: Element | null) => {
+    if (!element) return;
+    
+    const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
+    const offsetPosition = elementPosition - 80; // Account for fixed header
+
+    window.scrollTo({
+      top: offsetPosition,
+      behavior: 'smooth'
+    });
+  };
+
+  // Ultra-smooth loading state management
+  const [isLoading, setIsLoading] = useState(true);
+  
+  useEffect(() => {
+    const handleUltraSmoothPageLoad = () => {
+      // Optimize initial render
+      requestAnimationFrame(() => {
+        setIsLoading(false);
+      });
+    };
+
+    // Ultra-smooth page load timing
+    const loadTimer = setTimeout(handleUltraSmoothPageLoad, 1500);
+    
+    return () => clearTimeout(loadTimer);
+  }, []);
 
   // Optimized card hover effect for Mac and Mobile
   useEffect(() => {
@@ -525,7 +661,7 @@ export default function Home() {
         <section
           id="home"
           data-scroll-section
-          className="mt-20 mx-auto flex w-full max-w-7xl flex-col items-center xl:mt-0 xl:min-h-screen xl:flex-row xl:justify-between px-4 sm:px-6 lg:px-8"
+          className="relative mt-20 mx-auto flex w-full max-w-7xl flex-col items-center xl:mt-0 xl:min-h-screen xl:flex-row xl:justify-between px-4 sm:px-6 lg:px-8"
         >
           <div className={styles.intro}>
             <div
@@ -534,10 +670,138 @@ export default function Home() {
               data-scroll-speed=".09"
               className="flex flex-row items-center space-x-1.5"
             >
-              <span className={styles.pill}>TypeScript</span>
-              <span className={styles.pill}>React</span>
-              <span className={styles.pill}>AI/ML</span>
-              <span className={styles.pill}>Python</span>
+              <motion.span
+                initial={{ opacity: 0, scale: 0, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ 
+                  delay: 0.3, 
+                  duration: 0.4,
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 25
+                }}
+                whileHover={{ 
+                  scale: 1.1, 
+                  y: -3,
+                  transition: { duration: 0.15, ease: "easeOut" }
+                }}
+                className="group relative inline-block rounded-full bg-transparent border-2 border-blue-400/30 px-3 py-1.5 text-xs font-semibold text-blue-300 whitespace-nowrap backdrop-blur-sm cursor-pointer transition-all duration-200 hover:border-blue-400/60 hover:text-white overflow-hidden"
+              >
+                {/* Rotating border gradient */}
+                <div className="absolute inset-0 rounded-full overflow-hidden">
+                  <div 
+                    className="absolute inset-[-2px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    style={{
+                      background: 'conic-gradient(from 0deg, #3b82f6, #8b5cf6, #06b6d4, #3b82f6)',
+                      animation: 'spin 3s linear infinite'
+                    }}
+                  />
+                </div>
+                <div className="absolute inset-[2px] rounded-full bg-black/90 backdrop-blur-sm" />
+                <div className="absolute inset-[2px] rounded-full overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                </div>
+                <span className="relative z-10">TypeScript</span>
+              </motion.span>
+              
+              <motion.span
+                initial={{ opacity: 0, scale: 0, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ 
+                  delay: 0.4, 
+                  duration: 0.4,
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 25
+                }}
+                whileHover={{ 
+                  scale: 1.1, 
+                  y: -3,
+                  transition: { duration: 0.15, ease: "easeOut" }
+                }}
+                className="group relative inline-block rounded-full bg-transparent border-2 border-cyan-400/30 px-3 py-1.5 text-xs font-semibold text-cyan-300 whitespace-nowrap backdrop-blur-sm cursor-pointer transition-all duration-200 hover:border-cyan-400/60 hover:text-white overflow-hidden"
+              >
+                <div className="absolute inset-0 rounded-full overflow-hidden">
+                  <div 
+                    className="absolute inset-[-2px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    style={{
+                      background: 'conic-gradient(from 0deg, #06b6d4, #3b82f6, #8b5cf6, #06b6d4)',
+                      animation: 'spin 3s linear infinite'
+                    }}
+                  />
+                </div>
+                <div className="absolute inset-[2px] rounded-full bg-black/90 backdrop-blur-sm" />
+                <div className="absolute inset-[2px] rounded-full overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                </div>
+                <span className="relative z-10">React</span>
+              </motion.span>
+              
+              <motion.span
+                initial={{ opacity: 0, scale: 0, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ 
+                  delay: 0.5, 
+                  duration: 0.4,
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 25
+                }}
+                whileHover={{ 
+                  scale: 1.1, 
+                  y: -3,
+                  transition: { duration: 0.15, ease: "easeOut" }
+                }}
+                className="group relative inline-block rounded-full bg-transparent border-2 border-purple-400/30 px-3 py-1.5 text-xs font-semibold text-purple-300 whitespace-nowrap backdrop-blur-sm cursor-pointer transition-all duration-200 hover:border-purple-400/60 hover:text-white overflow-hidden"
+              >
+                <div className="absolute inset-0 rounded-full overflow-hidden">
+                  <div 
+                    className="absolute inset-[-2px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    style={{
+                      background: 'conic-gradient(from 0deg, #8b5cf6, #ec4899, #3b82f6, #8b5cf6)',
+                      animation: 'spin 3s linear infinite'
+                    }}
+                  />
+                </div>
+                <div className="absolute inset-[2px] rounded-full bg-black/90 backdrop-blur-sm" />
+                <div className="absolute inset-[2px] rounded-full overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                </div>
+                <span className="relative z-10">AI/ML</span>
+              </motion.span>
+              
+              <motion.span
+                initial={{ opacity: 0, scale: 0, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ 
+                  delay: 0.6, 
+                  duration: 0.4,
+                  type: "spring",
+                  stiffness: 400,
+                  damping: 25
+                }}
+                whileHover={{ 
+                  scale: 1.1, 
+                  y: -3,
+                  transition: { duration: 0.15, ease: "easeOut" }
+                }}
+                className="group relative inline-block rounded-full bg-transparent border-2 border-emerald-400/30 px-3 py-1.5 text-xs font-semibold text-emerald-300 whitespace-nowrap backdrop-blur-sm cursor-pointer transition-all duration-200 hover:border-emerald-400/60 hover:text-white overflow-hidden"
+              >
+                <div className="absolute inset-0 rounded-full overflow-hidden">
+                  <div 
+                    className="absolute inset-[-2px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    style={{
+                      background: 'conic-gradient(from 0deg, #10b981, #06b6d4, #8b5cf6, #10b981)',
+                      animation: 'spin 3s linear infinite'
+                    }}
+                  />
+                </div>
+                <div className="absolute inset-[2px] rounded-full bg-black/90 backdrop-blur-sm" />
+                <div className="absolute inset-[2px] rounded-full overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                </div>
+                <span className="relative z-10">Python</span>
+              </motion.span>
             </div>
             <div>
               <h1
@@ -576,28 +840,31 @@ export default function Home() {
               className="flex flex-row items-center space-x-1.5 pt-6"
             >
               <Link href="mailto:mrhyperionai@gmail.com" passHref>
-                <Button>
+                <Button className="group">
                   Get in touch <ChevronRight className="ml-1 h-4 w-4" />
                 </Button>
               </Link>
               <Button
                 variant="outline"
-                onClick={() => scrollTo(document.querySelector("#about"))}
+                className="group"
+                onClick={() => ultraSmoothScrollTo(document.querySelector("#about"))}
               >
                 Learn more
               </Button>
             </span>
-
-            <div
-              className={cn(
-                styles.scroll,
-                isScrolled && styles["scroll--hidden"],
-              )}
-            >
-              Scroll to discover{" "}
-              <TriangleDownIcon className="mt-1 animate-bounce" />
-            </div>
           </div>
+          
+          {/* Scroll to discover text - positioned absolutely */}
+          <div
+            className={cn(
+              styles.scroll,
+              isScrolled && styles["scroll--hidden"],
+            )}
+          >
+            Scroll to discover{" "}
+            <TriangleDownIcon className="mt-1 animate-bounce" />
+          </div>
+          
           <div
             data-scroll
             data-scroll-speed="-.01"
@@ -916,8 +1183,29 @@ export default function Home() {
                     ease: "easeOut"
                   }}
                   viewport={{ once: true }}
-                  className="group flex flex-col items-center text-center xl:items-start xl:text-start p-6 rounded-2xl bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-sm border border-white/10 hover:border-primary/30 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20"
+                  className="group relative flex flex-col items-center text-center xl:items-start xl:text-start p-6 rounded-2xl bg-transparent border-2 border-white/10 backdrop-blur-sm hover:border-primary/30 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20 overflow-hidden"
                 >
+                  {/* Rotating border gradient for service cards */}
+                  <div className="absolute inset-0 rounded-2xl overflow-hidden">
+                    <div 
+                      className="absolute inset-[-2px] rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      style={{
+                        background: 'conic-gradient(from 0deg, #3b82f6, #8b5cf6, #ec4899, #06b6d4, #3b82f6)',
+                        animation: 'spin 3s linear infinite'
+                      }}
+                    />
+                  </div>
+                  
+                  {/* Inner content background */}
+                  <div className="absolute inset-[2px] rounded-[14px] bg-black/90 backdrop-blur-xl" />
+                  
+                  {/* Shimmer effect */}
+                  <div className="absolute inset-[2px] rounded-[14px] overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                  </div>
+                  
+                  {/* Hover gradient overlay */}
+                  <div className="absolute inset-[2px] rounded-[14px] bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 opacity-0 group-hover:opacity-60 transition-opacity duration-500" />
                   <motion.span 
                     initial={{ scale: 0 }}
                     whileInView={{ scale: 1 }}
@@ -928,7 +1216,7 @@ export default function Home() {
                       stiffness: 200
                     }}
                     viewport={{ once: true }}
-                    className="clash-grotesk text-gradient text-4xl font-semibold tracking-tight xl:text-6xl group-hover:scale-110 transition-transform duration-300"
+                    className="clash-grotesk text-gradient text-4xl font-semibold tracking-tight xl:text-6xl group-hover:scale-110 transition-transform duration-300 relative z-20"
                   >
                     {stat.value}
                   </motion.span>
@@ -937,7 +1225,7 @@ export default function Home() {
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 + 0.5, duration: 0.4 }}
                     viewport={{ once: true }}
-                    className="tracking-tight text-muted-foreground xl:text-lg group-hover:text-foreground transition-colors duration-300"
+                    className="tracking-tight text-muted-foreground xl:text-lg group-hover:text-foreground transition-colors duration-300 relative z-20"
                   >
                     {stat.label}
                   </motion.span>
@@ -1021,12 +1309,29 @@ export default function Home() {
                   }}
                   viewport={{ once: true }}
                 >
-                  <Card className="group relative overflow-hidden border-white/10 bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-sm transition-all duration-500 hover:border-primary/30 hover:bg-gradient-to-br hover:from-primary/10 hover:to-secondary/10 h-full hover:shadow-2xl hover:shadow-primary/20">
-                    <motion.div
-                      className="absolute inset-0 bg-gradient-to-br from-primary/20 via-transparent to-secondary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-                      initial={false}
-                    />
-                    <CardContent className="p-6 relative z-10">
+                  <Card className="group relative overflow-hidden bg-transparent border-2 border-white/10 backdrop-blur-sm transition-all duration-500 hover:border-primary/30 h-full hover:shadow-2xl hover:shadow-primary/20">
+                    {/* Rotating border gradient - same as buttons */}
+                    <div className="absolute inset-0 rounded-xl overflow-hidden">
+                      <div 
+                        className="absolute inset-[-2px] rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                        style={{
+                          background: 'conic-gradient(from 0deg, #3b82f6, #8b5cf6, #ec4899, #06b6d4, #3b82f6)',
+                          animation: 'spin 3s linear infinite'
+                        }}
+                      />
+                    </div>
+                    
+                    {/* Inner content background - stable */}
+                    <div className="absolute inset-[2px] rounded-[10px] bg-black/90 backdrop-blur-xl" />
+                    
+                    {/* Single shimmer effect on hover */}
+                    <div className="absolute inset-[2px] rounded-[10px] overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                    </div>
+                    
+                    {/* Hover background gradient */}
+                    <div className="absolute inset-[2px] rounded-[10px] bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    <CardContent className="p-6 relative z-20">
                       <div className="flex items-start space-x-4 w-full">
                         <motion.div 
                           whileHover={{ 
@@ -1090,19 +1395,45 @@ export default function Home() {
                             {exp.technologies.slice(0, 3).map((tech, techIndex) => (
                               <motion.span
                                 key={techIndex}
-                                initial={{ opacity: 0, scale: 0 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                whileHover={{ scale: 1.1, y: -2 }}
+                                initial={{ opacity: 0, scale: 0, y: 20 }}
+                                whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                                whileHover={{ 
+                                  scale: 1.15, 
+                                  y: -4,
+                                  rotateY: 5,
+                                  transition: { duration: 0.15, ease: "easeOut" }
+                                }}
+                                whileTap={{ scale: 0.95 }}
                                 transition={{ 
-                                  delay: index * 0.05 + techIndex * 0.05 + 0.65, 
-                                  duration: 0.3,
+                                  delay: index * 0.02 + techIndex * 0.03 + 0.3, 
+                                  duration: 0.25,
                                   type: "spring",
-                                  stiffness: 200
+                                  stiffness: 400,
+                                  damping: 25
                                 }}
                                 viewport={{ once: true }}
-                                className="inline-block rounded-full bg-gradient-to-r from-primary/20 to-primary/10 px-3 py-1 text-xs font-medium text-primary whitespace-nowrap hover:from-primary/30 hover:to-primary/20 hover:text-white transition-all duration-300 hover:shadow-lg hover:shadow-primary/30"
+                                className="group relative inline-block rounded-full bg-transparent border-2 border-blue-400/30 px-4 py-2 text-xs font-semibold text-blue-300 whitespace-nowrap backdrop-blur-sm cursor-pointer transition-all duration-200 hover:border-blue-400/60 hover:text-white overflow-hidden"
                               >
-                                {tech}
+                                {/* Rotating border gradient */}
+                                <div className="absolute inset-0 rounded-full overflow-hidden">
+                                  <div 
+                                    className="absolute inset-[-2px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                                    style={{
+                                      background: 'conic-gradient(from 0deg, #3b82f6, #8b5cf6, #06b6d4, #3b82f6)',
+                                      animation: 'spin 3s linear infinite'
+                                    }}
+                                  />
+                                </div>
+                                
+                                {/* Inner content background */}
+                                <div className="absolute inset-[2px] rounded-full bg-black/90 backdrop-blur-sm" />
+                                
+                                {/* Single shimmer effect on hover */}
+                                <div className="absolute inset-[2px] rounded-full overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                                </div>
+                                
+                                <span className="relative z-10">{tech}</span>
                               </motion.span>
                             ))}
                             {exp.technologies.length > 3 && (
@@ -1221,10 +1552,31 @@ export default function Home() {
                   >
                         <Card 
                           id={isMobile ? undefined : "tilt"} 
-                          className={`group h-full overflow-hidden border-white/10 bg-gradient-to-br from-white/5 to-white/10 transition-all duration-${isMobile ? '200' : '300'} hover:border-primary/30 hover:bg-gradient-to-br hover:from-primary/10 hover:to-secondary/10 hover:shadow-2xl hover:shadow-primary/20 ${
+                          className={`group h-full overflow-hidden bg-transparent border-2 border-white/10 transition-all duration-${isMobile ? '200' : '300'} hover:border-primary/30 hover:shadow-2xl hover:shadow-primary/20 ${
                             isMobile && mobileConfig?.reduceBlur ? 'backdrop-blur-sm' : 'backdrop-blur-sm'
                           }`}
                         >
+                          {/* Rotating border gradient for project cards */}
+                          <div className="absolute inset-0 rounded-xl overflow-hidden">
+                            <div 
+                              className="absolute inset-[-2px] rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                              style={{
+                                background: 'conic-gradient(from 0deg, #3b82f6, #8b5cf6, #ec4899, #06b6d4, #3b82f6)',
+                                animation: 'spin 3s linear infinite'
+                              }}
+                            />
+                          </div>
+                          
+                          {/* Inner content background */}
+                          <div className="absolute inset-[2px] rounded-[10px] bg-black/90 backdrop-blur-xl" />
+                          
+                          {/* Shimmer effect */}
+                          <div className="absolute inset-[2px] rounded-[10px] overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                          </div>
+                          
+                          {/* Hover gradient overlay */}
+                          <div className="absolute inset-[2px] rounded-[10px] bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 opacity-0 group-hover:opacity-60 transition-opacity duration-500" />
                           <CardHeader className="p-0 relative">
                             <Link href={project.href} target="_blank" passHref>
                               <motion.div
@@ -1276,7 +1628,7 @@ export default function Home() {
                               </motion.div>
                             </Link>
                           </CardHeader>
-                          <CardContent className="p-6">
+                          <CardContent className="p-6 relative z-20">
                             <motion.div
                               initial={{ opacity: 0, y: 20 }}
                               whileInView={{ opacity: 1, y: 0 }}
@@ -1392,12 +1744,29 @@ export default function Home() {
                     }}
                     viewport={{ once: true }}
                   >
-                    <Card className="group border-white/10 bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-sm transition-all duration-500 hover:border-primary/30 hover:bg-gradient-to-br hover:from-primary/10 hover:to-secondary/10 h-full hover:shadow-2xl hover:shadow-primary/20">
-                      <motion.div
-                        className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-lg"
-                        initial={false}
-                      />
-                      <CardContent className="p-6 relative z-10">
+                    <Card className="group relative overflow-hidden bg-transparent border-2 border-white/10 backdrop-blur-sm transition-all duration-500 hover:border-primary/30 h-full hover:shadow-2xl hover:shadow-primary/20">
+                      {/* Rotating border gradient for certification cards */}
+                      <div className="absolute inset-0 rounded-xl overflow-hidden">
+                        <div 
+                          className="absolute inset-[-2px] rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                          style={{
+                            background: 'conic-gradient(from 0deg, #10b981, #06b6d4, #8b5cf6, #10b981)',
+                            animation: 'spin 3s linear infinite'
+                          }}
+                        />
+                      </div>
+                      
+                      {/* Inner content background */}
+                      <div className="absolute inset-[2px] rounded-[10px] bg-black/90 backdrop-blur-xl" />
+                      
+                      {/* Shimmer effect */}
+                      <div className="absolute inset-[2px] rounded-[10px] overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                      </div>
+                      
+                      {/* Hover gradient overlay */}
+                      <div className="absolute inset-[2px] rounded-[10px] bg-gradient-to-br from-emerald-500/10 via-transparent to-cyan-500/10 opacity-0 group-hover:opacity-60 transition-opacity duration-500" />
+                      <CardContent className="p-6 relative z-20">
                         <div className="flex items-start space-x-4 w-full">
                           <motion.div 
                             whileHover={{ 
@@ -1453,19 +1822,45 @@ export default function Home() {
                               {cert.technologies.map((tech, techIndex) => (
                                 <motion.span
                                   key={techIndex}
-                                  initial={{ opacity: 0, scale: 0 }}
-                                  whileInView={{ opacity: 1, scale: 1 }}
-                                  whileHover={{ scale: 1.1, y: -2 }}
+                                  initial={{ opacity: 0, scale: 0, y: 20 }}
+                                  whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                                  whileHover={{ 
+                                    scale: 1.15, 
+                                    y: -4,
+                                    rotateY: 5,
+                                    transition: { duration: 0.15, ease: "easeOut" }
+                                  }}
+                                  whileTap={{ scale: 0.95 }}
                                   transition={{ 
-                                    delay: index * 0.1 + techIndex * 0.1 + 1.3, 
-                                    duration: 0.4,
+                                    delay: index * 0.02 + techIndex * 0.03 + 0.5, 
+                                    duration: 0.25,
                                     type: "spring",
-                                    stiffness: 200
+                                    stiffness: 400,
+                                    damping: 25
                                   }}
                                   viewport={{ once: true }}
-                                  className="inline-block rounded-full bg-gradient-to-r from-primary/20 to-primary/10 px-3 py-1 text-xs font-medium text-primary whitespace-nowrap hover:from-primary/30 hover:to-primary/20 hover:text-white transition-all duration-300 hover:shadow-lg hover:shadow-primary/30"
+                                  className="group relative inline-block rounded-full bg-transparent border-2 border-emerald-400/30 px-4 py-2 text-xs font-semibold text-emerald-300 whitespace-nowrap backdrop-blur-sm cursor-pointer transition-all duration-200 hover:border-emerald-400/60 hover:text-white overflow-hidden"
                                 >
-                                  {tech}
+                                  {/* Rotating border gradient */}
+                                  <div className="absolute inset-0 rounded-full overflow-hidden">
+                                    <div 
+                                      className="absolute inset-[-2px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                                      style={{
+                                        background: 'conic-gradient(from 0deg, #10b981, #06b6d4, #8b5cf6, #10b981)',
+                                        animation: 'spin 3s linear infinite'
+                                      }}
+                                    />
+                                  </div>
+                                  
+                                  {/* Inner content background */}
+                                  <div className="absolute inset-[2px] rounded-full bg-black/90 backdrop-blur-sm" />
+                                  
+                                  {/* Single shimmer effect on hover */}
+                                  <div className="absolute inset-[2px] rounded-full overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                                  </div>
+                                  
+                                  <span className="relative z-10">{tech}</span>
                                 </motion.span>
                               ))}
                             </motion.div>
@@ -1518,8 +1913,29 @@ export default function Home() {
                     }}
                     viewport={{ once: true }}
                   >
-                    <Card className="group border-white/5 bg-gradient-to-br from-white/5 to-white/10 backdrop-blur-sm transition-all duration-500 hover:border-primary/20 hover:bg-gradient-to-br hover:from-primary/5 hover:to-secondary/5 h-full hover:shadow-lg hover:shadow-primary/10">
-                      <CardContent className="p-4">
+                    <Card className="group relative overflow-hidden bg-transparent border-2 border-white/5 backdrop-blur-sm transition-all duration-500 hover:border-primary/20 h-full hover:shadow-lg hover:shadow-primary/10">
+                      {/* Rotating border gradient for compact certification cards */}
+                      <div className="absolute inset-0 rounded-xl overflow-hidden">
+                        <div 
+                          className="absolute inset-[-2px] rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                          style={{
+                            background: 'conic-gradient(from 0deg, #8b5cf6, #a855f7, #ec4899, #f97316, #8b5cf6)',
+                            animation: 'spin 3s linear infinite'
+                          }}
+                        />
+                      </div>
+                      
+                      {/* Inner content background */}
+                      <div className="absolute inset-[2px] rounded-[10px] bg-black/90 backdrop-blur-xl" />
+                      
+                      {/* Shimmer effect */}
+                      <div className="absolute inset-[2px] rounded-[10px] overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                      </div>
+                      
+                      {/* Hover gradient overlay */}
+                      <div className="absolute inset-[2px] rounded-[10px] bg-gradient-to-br from-violet-500/5 via-transparent to-pink-500/5 opacity-0 group-hover:opacity-60 transition-opacity duration-500" />
+                      <CardContent className="p-4 relative z-20">
                         <div className="flex items-start space-x-3 w-full">
                           <motion.div 
                             whileHover={{ 
@@ -1565,19 +1981,47 @@ export default function Home() {
                               {cert.technologies.slice(0, 2).map((tech, techIndex) => (
                                 <motion.span
                                   key={techIndex}
-                                  initial={{ opacity: 0, scale: 0 }}
-                                  whileInView={{ opacity: 1, scale: 1 }}
-                                  whileHover={{ scale: 1.05 }}
+                                  initial={{ opacity: 0, scale: 0, y: 15, rotateX: -45 }}
+                                  whileInView={{ opacity: 1, scale: 1, y: 0, rotateX: 0 }}
+                                  whileHover={{ 
+                                    scale: 1.2, 
+                                    y: -5,
+                                    rotateY: 8,
+                                    rotateX: 2,
+                                    transition: { duration: 0.15, ease: "easeOut" }
+                                  }}
+                                  whileTap={{ scale: 0.95, rotateY: -2 }}
                                   transition={{ 
-                                    delay: index * 0.05 + techIndex * 0.1 + 1.4, 
+                                    delay: index * 0.02 + techIndex * 0.03 + 0.4, 
                                     duration: 0.3,
                                     type: "spring",
-                                    stiffness: 300
+                                    stiffness: 500,
+                                    damping: 20
                                   }}
                                   viewport={{ once: true }}
-                                  className="inline-block rounded-full bg-gradient-to-r from-primary/10 to-primary/5 px-2 py-0.5 text-xs text-primary whitespace-nowrap hover:from-primary/20 hover:to-primary/10 transition-all duration-300"
+                                  className="group relative inline-block rounded-full bg-transparent border-2 border-violet-400/40 px-3 py-1.5 text-xs font-semibold text-violet-200 whitespace-nowrap backdrop-blur-sm cursor-pointer transition-all duration-200 hover:border-violet-300/80 hover:text-white overflow-hidden shadow-lg hover:shadow-violet-500/30"
                                 >
-                                  {tech}
+                                  {/* Rotating border gradient */}
+                                  <div className="absolute inset-0 rounded-full overflow-hidden">
+                                    <div 
+                                      className="absolute inset-[-2px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                                      style={{
+                                        background: 'conic-gradient(from 0deg, #8b5cf6, #a855f7, #ec4899, #f97316, #8b5cf6)',
+                                        animation: 'spin 3s linear infinite'
+                                      }}
+                                    />
+                                  </div>
+                                  
+                                  {/* Inner content background */}
+                                  <div className="absolute inset-[2px] rounded-full bg-black/90 backdrop-blur-sm" />
+                                  
+                                  {/* Single shimmer effect on hover */}
+                                  <div className="absolute inset-[2px] rounded-full overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                                  </div>
+                                  
+                                  {/* Content with enhanced typography */}
+                                  <span className="relative z-10 font-bold tracking-wide drop-shadow-sm">{tech}</span>
                                 </motion.span>
                               ))}
                               {cert.technologies.length > 2 && (
@@ -1701,8 +2145,29 @@ export default function Home() {
                     ease: "easeOut"
                   }}
                   viewport={{ once: true }}
-                  className="group relative flex flex-col items-start rounded-2xl bg-gradient-to-br from-white/5 to-white/10 p-8 shadow-lg backdrop-blur-sm transition-all duration-500 hover:bg-gradient-to-br hover:from-primary/10 hover:to-secondary/10 hover:shadow-2xl hover:shadow-primary/20 border border-white/10 hover:border-primary/30 h-full"
+                  className="group relative flex flex-col items-start rounded-2xl bg-transparent border-2 border-white/10 p-8 shadow-lg backdrop-blur-sm transition-all duration-500 hover:border-primary/30 hover:shadow-2xl hover:shadow-primary/20 h-full overflow-hidden"
                 >
+                  {/* Rotating border gradient for bottom service cards */}
+                  <div className="absolute inset-0 rounded-2xl overflow-hidden">
+                    <div 
+                      className="absolute inset-[-2px] rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                      style={{
+                        background: 'conic-gradient(from 0deg, #3b82f6, #8b5cf6, #ec4899, #06b6d4, #3b82f6)',
+                        animation: 'spin 3s linear infinite'
+                      }}
+                    />
+                  </div>
+                  
+                  {/* Inner content background */}
+                  <div className="absolute inset-[2px] rounded-[14px] bg-black/90 backdrop-blur-xl" />
+                  
+                  {/* Shimmer effect */}
+                  <div className="absolute inset-[2px] rounded-[14px] overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 group-hover:animate-[shimmer_2s_ease-in-out_infinite]" />
+                  </div>
+                  
+                  {/* Hover gradient overlay */}
+                  <div className="absolute inset-[2px] rounded-[14px] bg-gradient-to-br from-primary/10 via-transparent to-secondary/10 opacity-0 group-hover:opacity-60 transition-opacity duration-500" />
                   <motion.div
                     className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/20 via-transparent to-secondary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                     initial={false}
@@ -1723,7 +2188,7 @@ export default function Home() {
                       stiffness: 200
                     }}
                     viewport={{ once: true }}
-                    className="relative z-10 mb-6 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 p-4 group-hover:shadow-lg group-hover:shadow-primary/30 transition-all duration-300"
+                    className="relative z-20 mb-6 rounded-xl bg-gradient-to-br from-primary/20 to-primary/10 p-4 group-hover:shadow-lg group-hover:shadow-primary/30 transition-all duration-300"
                   >
                     <service.icon className="text-primary group-hover:text-white transition-colors duration-300" size={24} />
                   </motion.div>
@@ -1733,7 +2198,7 @@ export default function Home() {
                     whileInView={{ opacity: 1, x: 0 }}
                     transition={{ delay: index * 0.15 + 0.9, duration: 0.6 }}
                     viewport={{ once: true }}
-                    className="relative z-10 text-lg tracking-tight text-foreground group-hover:text-primary transition-colors duration-300 font-semibold mb-3"
+                    className="relative z-20 text-lg tracking-tight text-foreground group-hover:text-primary transition-colors duration-300 font-semibold mb-3"
                   >
                     {service.service}
                   </motion.h3>
@@ -1743,7 +2208,7 @@ export default function Home() {
                     whileInView={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.15 + 1.1, duration: 0.6 }}
                     viewport={{ once: true }}
-                    className="relative z-10 tracking-tighter text-muted-foreground group-hover:text-foreground transition-colors duration-300 leading-relaxed flex-1"
+                    className="relative z-20 tracking-tighter text-muted-foreground group-hover:text-foreground transition-colors duration-300 leading-relaxed flex-1"
                   >
                     {service.description}
                   </motion.p>
@@ -1875,30 +2340,18 @@ export default function Home() {
                   whileTap={{ scale: 0.95 }}
                   className="group"
                 >
-                  <Button className="relative overflow-hidden px-8 py-3 text-lg bg-gradient-to-r from-primary to-secondary hover:from-secondary hover:to-primary transition-all duration-500 border-none shadow-lg hover:shadow-xl hover:shadow-primary/30">
-                    {/* Button Background Animation */}
-                    <motion.div
-                      className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100"
-                      initial={false}
-                      transition={{ duration: 0.3 }}
-                    />
-                    
-                    <motion.span
-                      className="relative z-10"
-                      initial={false}
-                      whileHover={{ scale: 1.05 }}
-                    >
+                  <Button className="group relative overflow-hidden px-8 py-3 text-lg">
+                    <span className="relative z-10 flex items-center">
                       Get in touch
-                    </motion.span>
-                    
-                    <motion.div
-                      className="relative z-10 ml-2"
-                      initial={{ x: 0 }}
-                      whileHover={{ x: 5 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <ChevronRight className="h-5 w-5" />
-                    </motion.div>
+                      <motion.div
+                        className="ml-2"
+                        initial={{ x: 0 }}
+                        whileHover={{ x: 5 }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        <ChevronRight className="h-5 w-5" />
+                      </motion.div>
+                    </span>
                   </Button>
                 </motion.div>
               </Link>
