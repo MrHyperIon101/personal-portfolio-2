@@ -82,6 +82,7 @@ export default function Container(props: ContainerProps) {
   const [isScrollingUp, setIsScrollingUp] = useState<boolean>(true);
   const [lastScrollTop, setLastScrollTop] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isMobile, setIsMobile] = useState<boolean>(false);
 
   const { children, ...customMeta } = props;
   const router = useRouter();
@@ -93,6 +94,18 @@ export default function Container(props: ContainerProps) {
     ...customMeta,
   };
 
+  // Check if mobile on mount and resize
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   // handle scroll with navbar hide/show on scroll direction
   useEffect(() => {
     const handleScroll = () => {
@@ -100,12 +113,12 @@ export default function Container(props: ContainerProps) {
       
       setIsScrolled(currentScrollTop > 0);
       
-      // Detect scroll direction
-      if (currentScrollTop > lastScrollTop && currentScrollTop > 100) {
-        // Scrolling down - hide navbar
+      // Detect scroll direction - only hide navbar on desktop when scrolling down
+      if (!isMobile && currentScrollTop > lastScrollTop && currentScrollTop > 100) {
+        // Scrolling down on desktop - hide navbar
         setIsScrollingUp(false);
       } else {
-        // Scrolling up - show navbar
+        // Scrolling up or on mobile - show navbar
         setIsScrollingUp(true);
       }
       
@@ -117,7 +130,7 @@ export default function Container(props: ContainerProps) {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [lastScrollTop]);
+  }, [lastScrollTop, isMobile]);
 
   // preloader effect
   useEffect(() => {
@@ -168,7 +181,7 @@ export default function Container(props: ContainerProps) {
           isScrolled
             ? "bg-gradient-to-br from-background to-transparent shadow-md backdrop-blur transition-all duration-300"
             : "bg-transparent",
-          !isScrollingUp && isScrolled
+          !isScrollingUp && isScrolled && !isMobile
             ? "transform -translate-y-full transition-transform duration-300"
             : "transform translate-y-0 transition-transform duration-300"
         )}

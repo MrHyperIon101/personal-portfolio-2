@@ -636,9 +636,21 @@ export default function Home() {
             id={styles["canvas-container"]}
             className="mt-14 h-full w-full xl:mt-0"
           >
-            <Suspense fallback={<span>Loading...</span>}>
-              <Spline scene="/assets/scene.splinecode" />
-            </Suspense>
+            {/* Hide Spline 3D scene on mobile for better performance */}
+            {!isMobile && (
+              <Suspense fallback={<span>Loading...</span>}>
+                <Spline scene="/assets/scene.splinecode" />
+              </Suspense>
+            )}
+            {/* Show a placeholder or alternative content on mobile */}
+            {isMobile && (
+              <div className="flex items-center justify-center h-96 text-muted-foreground">
+                <div className="text-center space-y-4">
+                  <div className="text-6xl">🚀</div>
+                  <p className="text-lg">Building amazing experiences</p>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
