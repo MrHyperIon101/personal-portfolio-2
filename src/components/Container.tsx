@@ -79,6 +79,8 @@ function NavItem(props: NavProps) {
 export default function Container(props: ContainerProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
+  const [isScrollingUp, setIsScrollingUp] = useState<boolean>(true);
+  const [lastScrollTop, setLastScrollTop] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const { children, ...customMeta } = props;
@@ -91,10 +93,23 @@ export default function Container(props: ContainerProps) {
     ...customMeta,
   };
 
-  // handle scroll
+  // handle scroll with navbar hide/show on scroll direction
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 0);
+      const currentScrollTop = window.scrollY;
+      
+      setIsScrolled(currentScrollTop > 0);
+      
+      // Detect scroll direction
+      if (currentScrollTop > lastScrollTop && currentScrollTop > 100) {
+        // Scrolling down - hide navbar
+        setIsScrollingUp(false);
+      } else {
+        // Scrolling up - show navbar
+        setIsScrollingUp(true);
+      }
+      
+      setLastScrollTop(currentScrollTop);
     };
 
     window.addEventListener("scroll", handleScroll);
@@ -102,7 +117,7 @@ export default function Container(props: ContainerProps) {
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
-  }, []);
+  }, [lastScrollTop]);
 
   // preloader effect
   useEffect(() => {
@@ -151,8 +166,11 @@ export default function Container(props: ContainerProps) {
         className={cn(
           styles.nav,
           isScrolled
-            ? "bg-gradient-to-br from-background to-transparent shadow-md backdrop-blur transition"
+            ? "bg-gradient-to-br from-background to-transparent shadow-md backdrop-blur transition-all duration-300"
             : "bg-transparent",
+          !isScrollingUp && isScrolled
+            ? "transform -translate-y-full transition-transform duration-300"
+            : "transform translate-y-0 transition-transform duration-300"
         )}
       >
         <div className="absolute inset-y-0 right-0 flex items-center sm:hidden">

@@ -1,6 +1,47 @@
 /* navbar */
 .nav {
   @apply fixed top-0 z-40 flex w-full flex-row items-center justify-between px-[1rem] py-8 2xl:px-[17rem];
+  /* Mobile navbar fixes - more aggressive positioning */
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100vw !important;
+  height: 60px !important;
+  max-height: 60px !important;
+  min-height: 60px !important;
+  transform: translate3d(0, 0, 0) !important;
+  -webkit-transform: translate3d(0, 0, 0) !important;
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  contain: layout style paint;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Mobile-specific navbar optimizations */
+@media (max-width: 768px) {
+  .nav {
+    padding: 0.75rem 1rem !important;
+    height: 60px !important;
+    line-height: 1 !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    background: rgba(15, 15, 23, 0.95) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  
+  /* Ensure nav content is properly positioned */
+  .nav > * {
+    margin: 0 !important;
+    line-height: 1 !important;
+  }
 }
 .nav .desktop-nav {
   @apply hidden items-center space-x-5 text-center sm:flex;

@@ -33,9 +33,10 @@ import {
   createMobileOptimizedScrollHandler,
   isMobileDevice,
   isTabletDevice,
-  getMobileOptimizedVariants,
   getMobileGestureSettings,
-  getMobileCSSOptimizations
+  getMobileCSSOptimizations,
+  getAggressiveMobileVariants,
+  disableScrollAnimationsOnMobile
 } from "@/lib/mobileOptimizations";
 import MobilePerformanceMonitor from "@/components/MobilePerformanceMonitor";
 
@@ -268,7 +269,7 @@ const projects = [
   {
     title: "PurixOS",
     description: "Revolutionary custom operating system for the modern era",
-    image: "https://via.placeholder.com/600x300/2563eb/ffffff?text=PurixOS",
+    image: "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=600&h=300&fit=crop&auto=format",
     href: "https://www.purixos.tech/",
   },
   {
@@ -372,6 +373,11 @@ export default function Home() {
     setMobileConfig(config);
     setMobileCSSOptimizations(cssOptimizations);
 
+    // Apply ultra-aggressive mobile optimizations
+    if (mobileDevice) {
+      disableScrollAnimationsOnMobile();
+    }
+
     // Listen for resize events to re-check mobile status
     const handleResize = () => {
       const newMobileDevice = isMobileDevice();
@@ -383,6 +389,11 @@ export default function Home() {
       setIsTablet(newTabletDevice);
       setMobileConfig(newConfig);
       setMobileCSSOptimizations(newCSSOptimizations);
+
+      // Apply mobile optimizations when switching to mobile
+      if (newMobileDevice && !mobileDevice) {
+        disableScrollAnimationsOnMobile();
+      }
     };
 
     window.addEventListener('resize', handleResize);
@@ -506,6 +517,38 @@ export default function Home() {
   }, [isMobile]);  return (
     <MobilePerformanceMonitor enableMonitoring={process.env.NODE_ENV === 'development'}>
       <Container>
+        {/* Mobile navbar positioning fix */}
+        {isMobile && (
+          <style jsx global>{`
+            @media (max-width: 768px) {
+              .nav, [class*="nav"] {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                z-index: 9999 !important;
+                width: 100vw !important;
+                height: 60px !important;
+                margin: 0 !important;
+                padding: 0.75rem 1rem !important;
+                box-sizing: border-box !important;
+                transform: translate3d(0, 0, 0) !important;
+                will-change: auto !important;
+                contain: layout style paint !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                background: rgba(15, 15, 23, 0.95) !important;
+                backdrop-filter: blur(8px) !important;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+              }
+              
+              main {
+                padding-top: 60px !important;
+              }
+            }
+          `}</style>
+        )}
         <div ref={refScrollContainer} style={isMobile ? mobileCSSOptimizations.optimizedScroll : undefined}>
         {/* Background Gradient */}
         <div className="fixed inset-0 -z-20 bg-gradient-to-br from-background via-background to-muted/20" />
@@ -732,9 +775,9 @@ export default function Home() {
                     <Image
                       src="/assets/pro.png"
                       alt="Souvik Bagchi - Data Scientist and Software Engineer"
-                      width={320}
-                      height={320}
-                      className="w-80 h-80 object-cover rounded-full"
+                      width={400}
+                      height={400}
+                      className="w-96 h-96 object-cover rounded-full"
                       quality={100}
                       priority
                     />
@@ -1172,29 +1215,25 @@ export default function Home() {
             >
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {projects.map((project, index) => {
-                  // Get mobile optimized variants for this project card
-                  const baseVariants = {
-                    hidden: { opacity: 0, y: 50, rotateY: 45 },
-                    visible: { opacity: 1, y: 0, rotateY: 0 }
-                  };
-                  const optimizedVariants = getMobileOptimizedVariants(baseVariants);
+                  // Get aggressive mobile optimized variants for this project card
+                  const aggressiveVariants = getAggressiveMobileVariants();
                   const gestureSettings = getMobileGestureSettings();
                   
                   return (
                   <motion.div
                     key={project.title}
-                    initial={optimizedVariants.hidden as { opacity: number; y: number; rotateY?: number }}
-                    whileInView={optimizedVariants.visible as { opacity: number; y: number; rotateY?: number }}
+                    initial={aggressiveVariants.item.hidden}
+                    whileInView={aggressiveVariants.item.visible}
                     whileHover={isMobile ? {} : { 
                       y: -15, 
                       scale: 1.02,
                       rotateY: isTablet ? 0 : 5,
-                      transition: { duration: 0.4 }
+                      transition: { duration: 0.2 }
                     }}
                     whileTap={gestureSettings.whileTap}
                     transition={{ 
-                      duration: isMobile ? (mobileConfig?.animationDuration ?? 0.4) : 0.8, 
-                      delay: index * (isMobile ? 0.05 : 0.1) + (isMobile ? 0.3 : 0.7),
+                      duration: isMobile ? (mobileConfig?.animationDuration ?? 0.4) : 0.4, 
+                      delay: index * (isMobile ? 0.02 : 0.05) + (isMobile ? 0.1 : 0.2),
                       ease: "easeOut"
                     }}
                     viewport={{ once: true }}
@@ -1202,7 +1241,7 @@ export default function Home() {
                   >
                         <Card 
                           id={isMobile ? undefined : "tilt"} 
-                          className={`group h-full overflow-hidden border-white/10 bg-gradient-to-br from-white/5 to-white/10 transition-all duration-${isMobile ? '300' : '500'} hover:border-primary/30 hover:bg-gradient-to-br hover:from-primary/10 hover:to-secondary/10 hover:shadow-2xl hover:shadow-primary/20 ${
+                          className={`group h-full overflow-hidden border-white/10 bg-gradient-to-br from-white/5 to-white/10 transition-all duration-${isMobile ? '200' : '300'} hover:border-primary/30 hover:bg-gradient-to-br hover:from-primary/10 hover:to-secondary/10 hover:shadow-2xl hover:shadow-primary/20 ${
                             isMobile && mobileConfig?.reduceBlur ? 'backdrop-blur-sm' : 'backdrop-blur-sm'
                           }`}
                         >
@@ -1210,7 +1249,7 @@ export default function Home() {
                             <Link href={project.href} target="_blank" passHref>
                               <motion.div
                                 whileHover={{ scale: 1.05 }}
-                                transition={{ duration: 0.3 }}
+                                transition={{ duration: 0.2 }}
                                 className="relative overflow-hidden"
                               >
                                 <Image
@@ -1219,12 +1258,12 @@ export default function Home() {
                                   width={600}
                                   height={300}
                                   quality={100}
-                                  className="aspect-video h-full w-full rounded-t-md bg-primary object-cover transition-transform duration-500 group-hover:scale-110"
+                                  className="aspect-video h-full w-full rounded-t-md bg-primary object-cover transition-transform duration-300 group-hover:scale-110"
                                 />
                                 <motion.div 
                                   initial={{ opacity: 0 }}
                                   whileHover={{ opacity: 1 }}
-                                  transition={{ duration: 0.3 }}
+                                  transition={{ duration: 0.2 }}
                                   className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"
                                 />
                                 <motion.div 
@@ -1233,7 +1272,7 @@ export default function Home() {
                                     opacity: 1, 
                                     scale: 1, 
                                     rotate: 0,
-                                    transition: { duration: 0.4, type: "spring", stiffness: 200 }
+                                    transition: { duration: 0.2, type: "spring", stiffness: 300 }
                                   }}
                                   className="absolute bottom-4 right-4"
                                 >
@@ -1244,7 +1283,7 @@ export default function Home() {
                                 <motion.div
                                   initial={{ opacity: 0, y: 20 }}
                                   whileHover={{ opacity: 1, y: 0 }}
-                                  transition={{ duration: 0.3, delay: 0.1 }}
+                                  transition={{ duration: 0.2, delay: 0.05 }}
                                   className="absolute bottom-4 left-4 text-white"
                                 >
                                   <motion.div

@@ -91,27 +91,31 @@ export const getMobileOptimizedConfig = () => {
     isTablet,
     isLowEndDevice,
     prefersReducedMotion,
-    // Animation settings
-    enableAnimations: !prefersReducedMotion && !isLowEndDevice,
-    animationDuration: isLowEndDevice ? 0.2 : isMobile ? 0.4 : 0.6,
-    enableHoverEffects: !isMobile, // Disable hover on mobile
+    // Animation settings - Much more aggressive for mobile
+    enableAnimations: !isMobile && !prefersReducedMotion && !isLowEndDevice,
+    animationDuration: isMobile ? 0.1 : isLowEndDevice ? 0.2 : isTablet ? 0.4 : 0.6,
+    enableHoverEffects: !isMobile, // Completely disable hover on mobile
     enableParallax: !isMobile && !isLowEndDevice, // Disable parallax on mobile
-    // Performance settings
-    maxParticles: isLowEndDevice ? 2 : isMobile ? 3 : isTablet ? 5 : 8,
+    // Performance settings - Extremely conservative for mobile
+    maxParticles: isMobile ? 1 : isLowEndDevice ? 2 : isTablet ? 3 : 8,
     enableGPUAcceleration: !isLowEndDevice,
     throttleScrollEvents: isMobile || isLowEndDevice,
-    // Visual settings
+    // Visual settings - Simplified for mobile
     reduceBlur: isMobile || isLowEndDevice,
-    simplifyGradients: isLowEndDevice,
-    maxConcurrentAnimations: isLowEndDevice ? 2 : isMobile ? 4 : 8,
+    simplifyGradients: isMobile || isLowEndDevice,
+    maxConcurrentAnimations: isMobile ? 1 : isLowEndDevice ? 2 : isTablet ? 4 : 8,
     // Layout settings
-    enableStickyElements: !isMobile, // Sticky can cause performance issues on mobile
+    enableStickyElements: !isMobile,
     enableFixedBackgrounds: !isMobile,
     optimizeImages: isMobile || isLowEndDevice,
+    // New mobile-specific settings
+    disableAutoplay: isMobile,
+    disableComplexTransforms: isMobile,
+    enableFrameSkipping: isMobile,
   };
 };
 
-// Mobile-optimized scroll handler with throttling
+// Mobile-optimized scroll handler with ultra-aggressive throttling
 export const createMobileOptimizedScrollHandler = (callback: () => void) => {
   const config = getMobileOptimizedConfig();
   
@@ -121,7 +125,7 @@ export const createMobileOptimizedScrollHandler = (callback: () => void) => {
 
   let ticking = false;
   let lastTime = 0;
-  const throttleDelay = config.isLowEndDevice ? 100 : 50; // More aggressive throttling for low-end
+  const throttleDelay = config.isMobile ? 150 : config.isLowEndDevice ? 100 : 50; // Much more aggressive throttling for mobile
 
   return () => {
     const now = Date.now();
@@ -132,7 +136,10 @@ export const createMobileOptimizedScrollHandler = (callback: () => void) => {
     
     if (!ticking) {
       requestAnimationFrame(() => {
-        callback();
+        // Only execute callback if device is not mobile or in background
+        if (!config.isMobile || document.visibilityState === 'visible') {
+          callback();
+        }
         ticking = false;
         lastTime = now;
       });
@@ -156,6 +163,104 @@ export const createMobileOptimizedIntersectionObserver = (
   };
 
   return new IntersectionObserver(callback, optimizedOptions);
+};
+
+// Extremely aggressive mobile optimization for scrolling performance
+export const getAggressiveMobileVariants = () => {
+  const config = getMobileOptimizedConfig();
+  
+  // For mobile devices, return completely static variants
+  if (config.isMobile) {
+    const staticVariant = { opacity: 1 };
+    return {
+      container: {
+        hidden: staticVariant,
+        visible: staticVariant,
+      },
+      item: {
+        hidden: staticVariant,
+        visible: staticVariant,
+      },
+      fadeIn: {
+        hidden: staticVariant,
+        visible: staticVariant,
+      },
+      slideUp: {
+        hidden: staticVariant,
+        visible: staticVariant,
+      },
+      scaleIn: {
+        hidden: staticVariant,
+        visible: staticVariant,
+      },
+      slideInLeft: {
+        hidden: staticVariant,
+        visible: staticVariant,
+      },
+      slideInRight: {
+        hidden: staticVariant,
+        visible: staticVariant,
+      },
+    };
+  }
+
+  // For desktop, use normal animations
+  return {
+    container: {
+      hidden: { opacity: 0 },
+      visible: {
+        opacity: 1,
+        transition: {
+          duration: config.animationDuration * 0.6,
+          staggerChildren: config.animationDuration * 0.1,
+        },
+      },
+    },
+    item: {
+      hidden: { opacity: 0, y: 20 },
+      visible: {
+        opacity: 1,
+        y: 0,
+        transition: { duration: config.animationDuration },
+      },
+    },
+    fadeIn: {
+      hidden: { opacity: 0 },
+      visible: { opacity: 1, transition: { duration: config.animationDuration } },
+    },
+    slideUp: {
+      hidden: { opacity: 0, y: 30 },
+      visible: {
+        opacity: 1,
+        y: 0,
+        transition: { duration: config.animationDuration, ease: "easeOut" },
+      },
+    },
+    scaleIn: {
+      hidden: { opacity: 0, scale: 0.8 },
+      visible: {
+        opacity: 1,
+        scale: 1,
+        transition: { duration: config.animationDuration, ease: "easeOut" },
+      },
+    },
+    slideInLeft: {
+      hidden: { opacity: 0, x: -30 },
+      visible: {
+        opacity: 1,
+        x: 0,
+        transition: { duration: config.animationDuration, ease: "easeOut" },
+      },
+    },
+    slideInRight: {
+      hidden: { opacity: 0, x: 30 },
+      visible: {
+        opacity: 1,
+        x: 0,
+        transition: { duration: config.animationDuration, ease: "easeOut" },
+      },
+    },
+  };
 };
 
 // Optimize Framer Motion variants for mobile
@@ -298,13 +403,27 @@ export const getMobileCSSOptimizations = () => {
     };
 
     styles.optimizedScroll = {
-      WebkitOverflowScrolling: 'touch'
+      WebkitOverflowScrolling: 'touch',
+      overscrollBehavior: 'none',
+      touchAction: 'pan-y'
     } as React.CSSProperties;
 
     styles.disableSelection = {
       WebkitUserSelect: 'none',
       userSelect: 'none',
       WebkitTouchCallout: 'none'
+    };
+
+    styles.fixedPosition = {
+      position: 'fixed',
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 9999,
+      transform: 'translate3d(0, 0, 0)',
+      WebkitTransform: 'translate3d(0, 0, 0)',
+      willChange: 'auto',
+      contain: 'layout style paint'
     };
   }
 
@@ -316,4 +435,53 @@ export const getMobileCSSOptimizations = () => {
   }
 
   return styles;
+};
+
+// Ultra-aggressive mobile scroll optimization
+export const disableScrollAnimationsOnMobile = () => {
+  const config = getMobileOptimizedConfig();
+  
+  if (!config.isMobile || typeof window === 'undefined') return;
+
+  // Disable all smooth scrolling
+  document.documentElement.style.scrollBehavior = 'auto';
+  document.body.style.scrollBehavior = 'auto';
+  
+  // Force hardware acceleration
+  document.body.style.transform = 'translate3d(0, 0, 0)';
+  document.body.style.willChange = 'auto';
+  
+  // Use proper type assertion for webkit properties
+  const bodyStyle = document.body.style as CSSStyleDeclaration & {
+    webkitTransform?: string;
+    webkitOverflowScrolling?: string;
+    overscrollBehavior?: string;
+    touchAction?: string;
+  };
+  
+  // Set webkit properties safely
+  bodyStyle.webkitTransform = 'translate3d(0, 0, 0)';
+  bodyStyle.webkitOverflowScrolling = 'touch';
+  bodyStyle.overscrollBehavior = 'none';
+  bodyStyle.touchAction = 'pan-y';
+  
+  // Disable all CSS animations on mobile
+  const style = document.createElement('style');
+  style.textContent = `
+    @media (max-width: 768px) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        transform: translate3d(0, 0, 0) !important;
+        will-change: auto !important;
+      }
+      
+      [data-framer-motion], [data-scroll] {
+        transform: none !important;
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
 };

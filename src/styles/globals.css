@@ -61,7 +61,9 @@
     * {
       /* Force hardware acceleration on mobile */
       -webkit-transform: translateZ(0);
-      transform: translateZ(0);
+      transform: translate3d(0, 0, 0);
+      backface-visibility: hidden;
+      perspective: 1000px;
       /* Optimize scrolling on mobile */
       -webkit-overflow-scrolling: touch;
       /* Disable text selection on mobile for better performance */
@@ -69,6 +71,21 @@
       user-select: none;
       /* Disable tap highlighting */
       -webkit-tap-highlight-color: transparent;
+      /* Paint containment for better performance */
+      contain: paint;
+    }
+    
+    /* Aggressive scroll optimizations */
+    html {
+      scroll-behavior: auto !important; /* Disable smooth scrolling */
+      -webkit-overflow-scrolling: touch;
+    }
+    
+    body {
+      overscroll-behavior: none;
+      touch-action: pan-y pinch-zoom;
+      position: relative;
+      overflow-x: hidden;
     }
     
     /* Optimize touch interactions */
@@ -78,10 +95,44 @@
       touch-action: manipulation;
     }
     
-    /* Reduce animation complexity on mobile */
-    * {
-      animation-duration: 0.3s !important;
-      transition-duration: 0.3s !important;
+    /* Completely disable animations on mobile for performance */
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
+    }
+    
+    /* Disable hover effects on mobile */
+    *:hover {
+      transform: none !important;
+      transition: none !important;
+    }
+    
+    /* Disable complex effects on mobile */
+    .backdrop-blur-sm,
+    .backdrop-blur,
+    .backdrop-blur-md {
+      backdrop-filter: none !important;
+      background: rgba(0, 0, 0, 0.5) !important;
+    }
+    
+    /* Simplify gradients */
+    .bg-gradient-to-r,
+    .bg-gradient-to-b,
+    .bg-gradient-to-t,
+    .bg-gradient-to-l {
+      background: linear-gradient(to bottom, #000, #111) !important;
+    }
+    
+    /* Disable fixed backgrounds */
+    .bg-fixed {
+      background-attachment: scroll !important;
+    }
+    
+    /* Force simple transforms */
+    [style*="transform"] {
+      transform: translate3d(0, 0, 0) !important;
     }
   }
   
@@ -362,5 +413,76 @@
       -webkit-backdrop-filter: none !important;
       background-color: rgba(0, 0, 0, 0.1) !important;
     }
+  }
+}
+
+/* Ultra-aggressive mobile optimizations for navbar and scroll */
+@media (max-width: 768px) {
+  /* Force navbar to top with maximum priority */
+  [class*="nav"] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 9999 !important;
+    width: 100vw !important;
+    height: 60px !important;
+    margin: 0 !important;
+    padding: 0.75rem 1rem !important;
+    box-sizing: border-box !important;
+    transform: translate3d(0, 0, 0) !important;
+    -webkit-transform: translate3d(0, 0, 0) !important;
+    will-change: auto !important;
+    contain: layout style paint !important;
+  }
+
+  /* Ultra-aggressive scroll optimizations */
+  html {
+    scroll-behavior: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: none !important;
+    touch-action: pan-y !important;
+  }
+
+  body {
+    overflow-x: hidden !important;
+    overscroll-behavior: none !important;
+    touch-action: pan-y !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-snap-type: none !important;
+  }
+
+  /* Disable all complex effects for better scroll performance */
+  * {
+    will-change: auto !important;
+    animation: none !important;
+    transition: none !important;
+    transform: translate3d(0, 0, 0) !important;
+    -webkit-transform: translate3d(0, 0, 0) !important;
+    backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+  }
+
+  /* Force simple styles for better performance */
+  [data-framer-motion],
+  [data-scroll],
+  .parallax,
+  .complex-animation {
+    transform: none !important;
+    -webkit-transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Optimize main content area */
+  main {
+    padding-top: 60px !important;
+    will-change: auto !important;
+    contain: layout !important;
+  }
+
+  /* Disable smooth scroll on all containers */
+  div, section, article {
+    scroll-behavior: auto !important;
   }
 }
